@@ -3,7 +3,7 @@
 
 ## Progress Log
 
-03/07/2025 (Tom)
+### 03/07/2025 (Tom)
 
 - Schema created with the following tables:
   - `users` — user accounts with roles (consumer, business_owner, admin)
@@ -17,4 +17,12 @@
 
 - superbase server can be found at: https://supabase.com/dashboard/project/ayuyipksxdajfmecamam/database/schemas
 
+---
 
+### 01/07/2025 (Tom)
+
+- Backend bootstrapped using Node.js + Express
+- `db.js` file created to connect to Supabase Postgres using `pg` + `.env`
+- First API route `GET /businesses` built and tested successfully
+- Postman installed and working — able to hit localhost endpoints
+- Confirmed full end-to-end data flow from DB → API → client
