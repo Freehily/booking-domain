@@ -26,3 +26,10 @@
 - First API route `GET /businesses` built and tested successfully
 - Postman installed and working — able to hit localhost endpoints
 - Confirmed full end-to-end data flow from DB → API → client
+
+---
+
+### 01/07/2025 (Tom)
+
+- Added a testing folder and structure
+- Can now test the initial database connection and one of the businesses api end points.
