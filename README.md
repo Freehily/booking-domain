@@ -33,3 +33,7 @@
 
 - Added a testing folder and structure
 - Can now test the initial database connection and one of the businesses api end points.
+
+### 01/07/2025 (Tom)
+
+- Added first POST api call for making a booking
