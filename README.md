@@ -2,11 +2,28 @@
 
 ## Progress Log
 
+## 05/07/25 (Tom)
+
+- Transition to Python & FastAPI (from Node/Express)
+- Switched backend from Node.js + Express → Python + FastAPI
+- Created modular folder structure:
+    - models/ for SQLAlchemy classes
+    - routes/ for API endpoints
+    - tests/ for pytest-based coverage
+    - Updated db.py to support SQLAlchemy + FastAPI dependency injection (get_db())
+- All previous Express routes rebuilt in Python:
+    - GET /businesses
+    - GET /businesses/{business_id}/services
+    - GET /availability?business_id=
+    - POST /bookings (with slot conflict handling)
+- Swagger UI (http://localhost:8000/docs) now reflects all endpoints
+- FastAPI live server running via uvicorn main:app --reload
+
 ---
 
 ### 03/07/2025 (Tom)
 
-- Created `frontend/` with React
+- Created `frontend/` with React + Vite
 - Installed Axios and React Router
 - Rendered business list to UI
 - Confirmed CORS configuration for API requests (was not needed for local build, keep in mind for native deployment)

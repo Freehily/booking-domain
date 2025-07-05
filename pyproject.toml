@@ -1,17 +1,22 @@
 [tool.poetry]
 name = "booking-system"
-version = "0.1.0"
+version = "0.2.0"
 description = ""
 authors = ["Tom <tomrfreeman3@gmail.com>"]
 readme = "README.md"
+packages = [{include = "booking_system"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
+fastapi = "^0.115.14"
+uvicorn = "^0.35.0"
 psycopg2-binary = "^2.9.10"
+python-dotenv = "^1.1.1"
+sqlalchemy = "^2.0.41"
+faker = "^37.4.0"
+pytest = "^8.4.1"
+httpx = "^0.28.1"
 
-
-[tool.poetry.group.dev.dependencies]
-ipykernel = "^6.29.5"
 
 [build-system]
 requires = ["poetry-core"]
