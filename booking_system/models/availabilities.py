@@ -1,4 +1,4 @@
-from sqlalchemy import TIMESTAMP, Boolean, Column, ForeignKey, Integer
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer
 
 from . import Base
 
@@ -7,8 +7,8 @@ class Availabilities(Base):
 
     __tablename__ = 'availabilities'
 
-    slot_id = Column(Integer, primary_key=True)
-    business_id = Column(Integer, ForeignKey('businesses.business_id'))
-    start_time = Column(TIMESTAMP)
-    end_time = Column(TIMESTAMP)
+    availability_id = Column(Integer, primary_key=True)
+    business_id = Column(Integer, ForeignKey('businesses.business_id'), nullable=False)
+    start_time = Column(DateTime, nullable=False)
+    end_time = Column(DateTime, nullable=False)
     is_booked = Column(Boolean, default=False)

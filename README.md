@@ -18,6 +18,7 @@
     - POST /bookings (with slot conflict handling)
 - Swagger UI (http://localhost:8000/docs) now reflects all endpoints
 - FastAPI live server running via uvicorn main:app --reload
+- poetry run uvicorn main:app --reload
 
 ---
 

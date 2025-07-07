@@ -1,15 +1,18 @@
-from sqlalchemy import Column, ForeignKey, Integer, Numeric, Text
-
-from . import Base
+from sqlalchemy import Column, Integer, String, Text
+from booking_system.models import Base
 
 
 class Services(Base):
+    """
+    Represents a high-level service type (e.g., Full Groom, Nail Trim).
 
-    __tablename__ = 'services'
+    This table is global and contains the basic definitions of services,
+    without business-specific customisation.
 
-    service_id = Column(Integer, primary_key=True)
-    business_id = Column(Integer, ForeignKey('businesses.business_id'))
-    name = Column(Text, nullable=False)
-    description = Column(Text)
-    duration_minutes = Column(Integer)
-    price = Column(Numeric(10, 2))
+    It is essentially a look up table for services.
+    """
+    __tablename__ = "services"
+
+    service_id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    description = Column(Text, nullable=True)

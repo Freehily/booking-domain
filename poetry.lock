@@ -714,4 +714,4 @@ standard = ["colorama (>=0.4)", "httptools (>=0.6.3)", "python-dotenv (>=0.13)",
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.12"
-content-hash = "6d430ff12ae71f92905a3177c80425ee8e00cfad79997e5b378997294a77f936"
+content-hash = "a22a62ea4f3b52210ea0e941e043fbb2d2bb7553c57775fab8b829f693a4c0a8"
