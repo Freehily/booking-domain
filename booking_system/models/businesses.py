@@ -3,6 +3,7 @@ from sqlalchemy import (TIMESTAMP, Column, Float, ForeignKey, Integer, Text,
 from sqlalchemy.orm import relationship
 
 from booking_system.models import Base
+from booking_system.models.users import Users
 
 
 class Businesses(Base):
@@ -30,4 +31,4 @@ class Businesses(Base):
     latitude = Column(Float)
     created_at = Column(TIMESTAMP, server_default=func.now())
 
-    owner = relationship("Users")
+    owner = relationship(Users)
