@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from booking_system.routes import (availabilities, bookings, businesses,
-                                   service_discovery)
+from booking_system.routes import availabilities, bookings, service_discovery
 
 app = FastAPI()
 
@@ -18,5 +17,5 @@ app.add_middleware(
 # Register routers
 # app.include_router(businesses.router)
 app.include_router(service_discovery.router)
-# app.include_router(availabilities.router)
-# app.include_router(bookings.router)
+app.include_router(availabilities.router)
+app.include_router(bookings.router)
