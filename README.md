@@ -1,5 +1,14 @@
 # booking-system
 
+.env details
+
+PG_HOST=db.ayuyipksxdajfmecamam.supabase.co
+PG_PORT=5432
+PG_USER=postgres
+PG_PASSWORD=freehily123
+PG_DATABASE=postgres
+
+
 ## Progress Log
 
 ## 05/07/25 (Tom)
