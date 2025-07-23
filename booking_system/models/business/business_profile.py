@@ -23,5 +23,5 @@ class BusinessProfile(Base, TimestampMixin):
     instagram_handle = Column(String(100), nullable=True, comment="Instagram username")
     facebook_handle = Column(String(100), nullable=True, comment="Facebook username")
 
-    #  Relationships
+    # Relationships
     business = relationship("Business", back_populates="profile")

@@ -19,10 +19,10 @@ def get_businesses(
 
     Used after a service is selected to populate business map/list view.
     """
-    try:
-        businesses = db.query(BusinessUnit).all()
-    except SQLAlchemyError:
-        raise HTTPException(status_code=500, detail="Database error while fetching business units.")
+    # try:
+    businesses = db.query(BusinessUnit).all()
+    # except SQLAlchemyError:
+    #     raise HTTPException(status_code=500, detail="Database error while fetching business units.")
 
     return [
         {

@@ -18,7 +18,7 @@ class BusinessUnit(Base, TimestampMixin):
 
     business_unit_id = Column(Integer, primary_key=True, comment="Unique ID for the business unit")
     business_id = Column(Integer, ForeignKey('business.business_id'), nullable=False, comment="Parent business ID")
-
+    firebase_uid = Column(String(128), unique=True, nullable=False,comment="Firebase UID for login/authentication for staff")
     name = Column(String(100), nullable=True, comment="Name/label of the unit (e.g., 'Van 1', 'Main Branch')")
     address_line1 = Column(String(255), nullable=False, comment="Address line 1")
     address_line2 = Column(String(255), nullable=True, comment="Address line 2 (optional)")

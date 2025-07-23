@@ -17,7 +17,9 @@ class Business(Base, TimestampMixin):
     }
 
     business_id = Column(Integer, primary_key=True, comment="Unique ID for the business")
-    firebase_uid = Column(String(128), unique=True, nullable=False, comment="Firebase UID for login/authentication")
+    owner_firebase_uid = Column(
+        String(128), unique=True, nullable=False,
+        comment="Firebase UID for login/authentication for owner")
     name = Column(String(150), nullable=False, comment="Business name")
     email = Column(String(255), unique=True, nullable=False, comment="Business contact email")
     phone_number = Column(String(20), nullable=True, comment="Optional contact number")
