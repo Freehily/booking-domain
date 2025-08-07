@@ -22,24 +22,10 @@ def get_businesses(
 
     Used after a service is selected to populate business map/list view.
     """
-
-    def haversine(lat1, lon1, lat2, lon2):
-        R = 6371  # Earth radius in km
-        d_lat = math.radians(lat2 - lat1)
-        d_lon = math.radians(lon2 - lon1)
-        a = (
-            math.sin(d_lat / 2) ** 2
-            + math.cos(math.radians(lat1))
-            * math.cos(math.radians(lat2))
-            * math.sin(d_lon / 2) ** 2
-        )
-        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-        return R * c
-
-    try:
-        businesses = db.query(BusinessUnit).all()
-    except SQLAlchemyError:
-        raise HTTPException(status_code=500, detail="Database error while fetching business units.")
+    # try:
+    businesses = db.query(BusinessUnit).all()
+    # except SQLAlchemyError:
+    #     raise HTTPException(status_code=500, detail="Database error while fetching business units.")
 
     results = []
     for b in businesses:
