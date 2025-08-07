@@ -1,9 +1,9 @@
-from .business import Business
-from .business_profile import BusinessProfile
-from .business_unit import BusinessUnit
+from booking_system.models.business.business import Business
+# from booking_system.models.business.business_profile import BusinessProfile
+from booking_system.models.business.business_unit import BusinessUnit
 
 __all__ = [
-    Business,
-    BusinessProfile,
-    BusinessUnit,
+    "Business",
+    # "BusinessProfile",
+    "BusinessUnit",
 ]

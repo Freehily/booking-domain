@@ -1,29 +1,29 @@
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
-from sqlalchemy.orm import relationship
+# from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
+# from sqlalchemy.orm import relationship
 
-from booking_system.models.base import Base, TimestampMixin
+# from booking_system.models.base import Base, TimestampMixin
 
 
-class UserAddress(Base, TimestampMixin):
-    """
-    Stores structured addresses for users.
-    Allows for multiple address types (home, billing, etc.).
-    """
-    __tablename__ = 'user_address'
-    __table_args__ = {
-        'comment': 'Stores structured addresses for users.'
-    }
+# class UserAddress(Base, TimestampMixin):
+#     """
+#     Stores structured addresses for users.
+#     Allows for multiple address types (home, billing, etc.).
+#     """
+#     __tablename__ = 'user_address'
+#     __table_args__ = {
+#         'comment': 'Stores structured addresses for users.'
+#     }
 
-    address_id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+#     address_id = Column(Integer, primary_key=True)
+#     user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
 
-    address_line1 = Column(String(255), nullable=False, comment="Primary address line")
-    address_line2 = Column(String(255), nullable=True, comment="Secondary address line (optional)")
-    city = Column(String(100), nullable=False, comment="City or locality")
-    postcode = Column(String(20), nullable=False, comment="Postcode")
-    country = Column(String(100), nullable=False, default='UK', comment="Country")
-    address_type = Column(String(50), nullable=True, comment="Type of address (e.g., billing, home, work)")
-    is_primary = Column(Boolean, default=False, comment="Is this the user's primary address?")
+#     address_line1 = Column(String(255), nullable=False, comment="Primary address line")
+#     address_line2 = Column(String(255), nullable=True, comment="Secondary address line (optional)")
+#     city = Column(String(100), nullable=False, comment="City or locality")
+#     postcode = Column(String(20), nullable=False, comment="Postcode")
+#     country = Column(String(100), nullable=False, default='UK', comment="Country")
+#     address_type = Column(String(50), nullable=True, comment="Type of address (e.g., billing, home, work)")
+#     is_primary = Column(Boolean, default=False, comment="Is this the user's primary address?")
 
-    # Relationships
-    user = relationship("User", back_populates="addresses")
+#     # Relationships
+#     user = relationship("User", back_populates="addresses")

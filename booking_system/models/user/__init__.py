@@ -1,8 +1,9 @@
-from .user import User
-from .user_address import UserAddress
-from .user_contact import UserContact
-from .user_profile import UserProfile
+from booking_system.models.user.user import User
+# from booking_system.models.user.user_address import UserAddress
+# from booking_system.models.user.user_contact import UserContact
+# from booking_system.models.user.user_profile import UserProfile
 
 __all__ = [
-    User, UserAddress, UserContact, UserProfile,
+    "User",
+    # "UserAddress", "UserContact", "UserProfile",
 ]
