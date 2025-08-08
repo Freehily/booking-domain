@@ -21,6 +21,8 @@ class UserRole(str, Enum):
     """
     CONSUMER = "consumer"  # Regular end-user booking appointments
     ADMIN = "admin"        # Platform admin with elevated access
+    EMPLOYEE = "employee"  # Employee for a business/business unit
+    OWNER = "owner"        # Owner of a business
 
 
 class User(BaseModel):
@@ -65,9 +67,9 @@ class User(BaseModel):
     )
 
     # Relationships
-    profiles = relationship("UserProfile", uselist=False, back_populates="user")
-    contacts = relationship("UserContact", back_populates="user", cascade="all, delete-orphan")
-    addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
+    # profiles = relationship("UserProfile", uselist=False, back_populates="user")
+    # contacts = relationship("UserContact", back_populates="user", cascade="all, delete-orphan")
+    # addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
     employees = relationship("Employee", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self):

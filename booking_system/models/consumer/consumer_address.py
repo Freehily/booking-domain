@@ -1,17 +1,17 @@
 # from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
 # from sqlalchemy.orm import relationship
 
-# from booking_system.models.base import Base, TimestampMixin
+# from booking_system.models.base import BaseModel
 
 
-# class UserAddress(Base, TimestampMixin):
+# class ConsumerAddress(BaseModel):
 #     """
-#     Stores structured addresses for users.
+#     Stores structured addresses for consumers.
 #     Allows for multiple address types (home, billing, etc.).
 #     """
 #     __tablename__ = 'user_address'
 #     __table_args__ = {
-#         'comment': 'Stores structured addresses for users.'
+#         'comment': 'Stores structured addresses for consumers.'
 #     }
 
 #     address_id = Column(Integer, primary_key=True)

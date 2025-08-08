@@ -11,7 +11,7 @@ from booking_system import get_logger
 from booking_system.models.base import BaseModel
 from booking_system.models.business.business import Business
 from booking_system.models.business.business_unit import BusinessUnit
-from booking_system.models.user import User
+from booking_system.models.consumer import User
 
 logger = get_logger(__name__)
 faker = Faker()

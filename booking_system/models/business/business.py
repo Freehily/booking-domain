@@ -14,9 +14,6 @@ faker = Faker()
 class Business(BaseModel):
     """
     Represents a business entity on the platform that offers grooming services.
-
-    Each business is linked to an authentication identity (Firebase) and can manage services,
-    locations, and customer bookings.
     """
     __tablename__ = "business"
     __table_args__ = {
@@ -27,14 +24,6 @@ class Business(BaseModel):
         Integer,
         primary_key=True,
         comment="Unique ID for the business"
-    )
-
-    firebase_uid = Column(
-        String(128),
-        unique=True,
-        index=True,
-        nullable=False,
-        comment="Firebase UID for login/authentication"
     )
 
     name = Column(
@@ -58,7 +47,7 @@ class Business(BaseModel):
     )
 
     # Relationships
-    profile = relationship("BusinessProfile", back_populates="business")
+    # profile = relationship("BusinessProfile", back_populates="business")
     units = relationship("BusinessUnit", back_populates="business", cascade="all, delete-orphan")
     employees = relationship("Employee", back_populates="business", cascade="all, delete-orphan")
 
@@ -70,8 +59,8 @@ class Business(BaseModel):
         return cls(
             firebase_uid=faker.uuid4(),
             name=f"{faker.company()} {faker.company_suffix()}",
-            company_email=faker.unique.company_email(),
-            company_phone_number=faker.phone_number()[:20],
+            email=faker.unique.company_email(),
+            phone_number=faker.phone_number()[:20],
         )
 
     @classmethod
