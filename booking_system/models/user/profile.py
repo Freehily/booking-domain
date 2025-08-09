@@ -29,10 +29,4 @@ class UserProfile(BaseModel):
 
     @classmethod
     def seed(cls, db: Session):
-        """
-        Seed the UserProfile table.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
         ...

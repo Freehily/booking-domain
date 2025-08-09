@@ -28,10 +28,4 @@ class UserContact(BaseModel):
 
     @classmethod
     def seed(cls, db: Session):
-        """
-        Seed the UserContact table.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
         ...

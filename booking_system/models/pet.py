@@ -32,10 +32,4 @@ class Pet(BaseModel):
 
     @classmethod
     def seed(cls, db: Session):
-        """
-        Seed the Pet table.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
         ...

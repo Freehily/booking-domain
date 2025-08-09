@@ -49,5 +49,4 @@ class Booking(BaseModel):
 
     @classmethod
     def seed(cls, db: Session):
-        """Implement if you want sample bookings; keep it here for symmetry."""
         ...

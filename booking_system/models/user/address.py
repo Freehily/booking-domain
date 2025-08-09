@@ -32,10 +32,4 @@ class UserAddress(BaseModel):
 
     @classmethod
     def seed(cls, db: Session):
-        """
-        Seed the UserAddress table.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
         ...
