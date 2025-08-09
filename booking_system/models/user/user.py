@@ -67,10 +67,12 @@ class User(BaseModel):
     )
 
     # Relationships
-    # profiles = relationship("UserProfile", uselist=False, back_populates="user")
-    # contacts = relationship("UserContact", back_populates="user", cascade="all, delete-orphan")
-    # addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
+    profiles = relationship("UserProfile", uselist=False, back_populates="user", cascade="all, delete-orphan")
+    contacts = relationship("UserContact", back_populates="user", cascade="all, delete-orphan")
+    addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
     employees = relationship("Employee", back_populates="user", cascade="all, delete-orphan")
+    bookings = relationship("Booking", back_populates="user", cascade="all, delete-orphan")
+    pets = relationship("Pet", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User(id={self.user_id}, role={self.role})>"

@@ -49,8 +49,9 @@ class BusinessUnit(BaseModel):
     is_active = Column(Boolean, default=True, comment="Marks whether this unit is currently operational")
 
     # Relationships
-    business = relationship("Business", back_populates="units")
+    business = relationship("Business", back_populates="units", cascade="all, delete-orphan")
     employees = relationship("Employee", back_populates="business_unit", cascade="all, delete-orphan")
+    availabilities = relationship("Availability", back_populates="business_unit", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<BusinessUnit(id={self.business_unit_id}, name={self.name})>"

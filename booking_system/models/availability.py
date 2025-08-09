@@ -1,10 +1,10 @@
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Session, relationship
 
-from booking_system.models.base import Base, TimestampMixin
+from booking_system.models.base import BaseModel
 
 
-class Availability(Base, TimestampMixin):
+class Availability(BaseModel):
     """
     Represents bookable time slots for services at business locations.
     """
@@ -24,3 +24,16 @@ class Availability(Base, TimestampMixin):
 
     # Relationships
     bookings = relationship("Booking", back_populates="availability")
+
+    def __repr__(self):
+        return f"<Availability(id={self.availability_id}, name={self.name})>"
+
+    @classmethod
+    def seed(cls, db: Session):
+        """
+        Seed the Availability table.
+
+        Args:
+            db (Session): SQLAlchemy session.
+        """
+        ...
