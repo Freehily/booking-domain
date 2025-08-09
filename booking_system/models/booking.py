@@ -2,16 +2,13 @@ from enum import Enum
 
 from sqlalchemy import Column
 from sqlalchemy import Enum as PgEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Session, relationship
 
 from booking_system.models.base import BaseModel
 
 
 class BookingStatus(str, Enum):
-    """
-    Defines user-level access roles within the system.
-    """
     PENDING = "pending"
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
@@ -19,40 +16,38 @@ class BookingStatus(str, Enum):
 
 class Booking(BaseModel):
     """
-    Represents a user's booking for a specific service at a chosen time slot.
+    A booking by a user for a pet into a specific availability slot.
     """
-    __tablename__ = 'booking'
-    __table_args__ = {
-        'comment': 'Stores user bookings for service variants at specific availability slots.'
-    }
+    __tablename__ = "booking"
+    __table_args__ = (
+        UniqueConstraint("availability_id", name="uq_booking_availability"),  # one booking per slot
+        {"comment": "Stores user bookings tied to specific availability slots."},
+    )
 
     booking_id = Column(Integer, primary_key=True, comment="Unique booking ID")
-    user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False, comment="User making the booking")
-    pet_id = Column(Integer, ForeignKey('pet.pet_id'), nullable=False, comment="Pet receiving the service")
-    availability_id = Column(
-        Integer, ForeignKey('availability.availability_id'), nullable=False, comment="Chosen availability slot")
+    user_id = Column(Integer, ForeignKey("user.user_id"), nullable=False, comment="Booking user")
+    pet_id = Column(Integer, ForeignKey("pet.pet_id"), nullable=False, comment="Pet being serviced")
+    availability_id = Column(Integer, ForeignKey("availability.availability_id"), nullable=False, comment="Chosen slot")
+
     status = Column(
         PgEnum(BookingStatus, name="booking_status_enum", create_type=True),
         nullable=False,
-        default=BookingStatus.PENDING.value,
-        comment="Defines the booking status (e.g., pending, confirmed, or cancelled)"
+        default=BookingStatus.PENDING,
+        comment="Booking status",
     )
-    notes = Column(Text, nullable=True, comment="Optional notes or special instructions")
-    price_at_booking = Column(Integer, nullable=True, comment="Snapshot of price at time of booking")
+    notes = Column(Text, nullable=True, comment="Optional notes / special instructions")
+    price_at_booking = Column(Integer, nullable=True, comment="Price snapshot (minor units; e.g., pence)")
     payment_status = Column(String(20), nullable=True, comment="e.g., unpaid, paid, refunded")
 
     # Relationships
     availability = relationship("Availability", back_populates="bookings")
+    user = relationship("User", back_populates="bookings")
+    pet = relationship("Pet", back_populates="bookings")
 
     def __repr__(self):
-        return f"<Booking(id={self.booking_id}, name={self.name})>"
+        return f"<Booking(id={self.booking_id}, status={self.status}, availability_id={self.availability_id})>"
 
     @classmethod
     def seed(cls, db: Session):
-        """
-        Seed the Booking table.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
+        """Implement if you want sample bookings; keep it here for symmetry."""
         ...

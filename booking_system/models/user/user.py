@@ -72,7 +72,7 @@ class User(BaseModel):
     addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
     employees = relationship("Employee", back_populates="user", cascade="all, delete-orphan")
     bookings = relationship("Booking", back_populates="user", cascade="all, delete-orphan")
-    pets = relationship("Pet", back_populates="user", cascade="all, delete-orphan")
+    pets = relationship("Pet", back_populates="owner", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<User(id={self.user_id}, role={self.role})>"
