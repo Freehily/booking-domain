@@ -1,56 +1,53 @@
-# from enum import Enum
+# booking.py
+import uuid
+from datetime import datetime
 
-# from sqlalchemy import Column
-# from sqlalchemy import Enum as PgEnum
-# from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
-# from sqlalchemy.orm import Session, relationship
+import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-# from booking_system.models.base import BaseModel
-
-
-# class BookingStatus(str, Enum):
-#     PENDING = "pending"
-#     CONFIRMED = "confirmed"
-#     CANCELLED = "cancelled"
+from booking_system.models.base import BaseModel
 
 
-# class Booking(BaseModel):
-#     """
-#     A booking by a user for a pet into a specific availability slot.
-#     """
-#     __tablename__ = "booking"
-#     __table_args__ = (
-#         UniqueConstraint("availability_id", name="uq_booking_availability"),  # one booking per slot
-#         {"comment": "Stores user bookings tied to specific availability slots."},
-#     )
+class BookingStatus(BaseModel):
+    __tablename__ = "booking_status"
+    __table_args__ = {"comment": "Lookup of allowed booking statuses."}
 
-#     booking_id = Column(Integer, primary_key=True, comment="Unique booking ID")
-#     user_id = Column(Integer, ForeignKey("user.user_id"), nullable=False, comment="Booking user")
-#     pet_id = Column(Integer, ForeignKey("pet.pet_id"), nullable=False, comment="Pet being serviced")
-#     availability_id = Column(Integer, ForeignKey("availability.availability_id"), nullable=False, comment="Chosen slot")
+    status_key: Mapped[str] = mapped_column(sa.String(32), primary_key=True)
+    description: Mapped[str | None] = mapped_column(sa.String(255))
 
-#     status = Column(
-#         PgEnum(
-#             BookingStatus,
-#             name="booking_status_enum",
-#             create_type=True,
-#             values_callable=lambda obj: [e.value for e in obj]),
-#         nullable=False,
-#         default=BookingStatus.PENDING,
-#         comment="Booking status",
-#     )
-#     notes = Column(Text, nullable=True, comment="Optional notes / special instructions")
-#     price_at_booking = Column(Integer, nullable=True, comment="Price snapshot (minor units; e.g., pence)")
-#     payment_status = Column(String(20), nullable=True, comment="e.g., unpaid, paid, refunded")
 
-#     # Relationships
-#     availability = relationship("Availability", back_populates="bookings")
-#     user = relationship("User", back_populates="bookings")
-#     pet = relationship("Pet", back_populates="bookings")
+class Booking(BaseModel):
+    __tablename__ = "booking"
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    room_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        sa.ForeignKey("business_unit_room.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), sa.ForeignKey("app_user.id", ondelete="RESTRICT"), nullable=False
+    )
 
-#     def __repr__(self):
-#         return f"<Booking(id={self.booking_id}, status={self.status}, availability_id={self.availability_id})>"
+    starts_at_utc: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True), nullable=False)
+    ends_at_utc: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True), nullable=False)
 
-#     @classmethod
-#     def seed(cls, db: Session):
-#         ...
+    buffer_before: Mapped[int] = mapped_column(
+        sa.SmallInteger, nullable=False, server_default=sa.text("0")
+    )
+    buffer_after: Mapped[int] = mapped_column(
+        sa.SmallInteger, nullable=False, server_default=sa.text("0")
+    )
+
+    status_key: Mapped[str] = mapped_column(
+        sa.String(32),
+        sa.ForeignKey("booking_status.status_key"),
+        nullable=False,
+        server_default="hold",
+    )
+    hold_expires_at_utc: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    room = relationship("BusinessUnitRoom", back_populates="bookings")
+    user = relationship("AppUser", back_populates="bookings")
+    user = relationship("AppUser", back_populates="bookings")

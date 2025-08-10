@@ -90,6 +90,12 @@ class BusinessUnit(BaseModel):
         uselist=False,
         cascade="all, delete-orphan",
     )
+    rooms = relationship(
+        "BusinessUnitRoom",
+        back_populates="business_unit",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     def __repr__(self) -> str:
         return f"<BusinessUnit(id={self.id}, name={self.name})>"

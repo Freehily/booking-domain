@@ -1,40 +1,38 @@
-# from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime, ForeignKey,
-#                         Index, Integer)
-# from sqlalchemy.orm import Session, relationship
+import uuid
+from datetime import date, datetime, time
 
-# from booking_system.models.base import BaseModel
+import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column
+
+from booking_system.models.base import BaseModel
 
 
-# class Availability(BaseModel):
-#     """
-#     Represents a bookable time slot for a specific business unit,
-#     created by a user (typically an employee/owner).
-#     """
-#     __tablename__ = "availability"
-#     __table_args__ = (
-#         CheckConstraint("start_time < end_time", name="ck_availability_time_window"),
-#         Index("ix_availability_unit_start", "business_unit_id", "start_time"),
-#         {"comment": "Bookable time slots for services at business units."},
-#     )
+class UnitWeeklyHours(BaseModel):
+    __tablename__ = "unit_weekly_hours"
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_unit_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), sa.ForeignKey("business_unit.id", ondelete="CASCADE"), nullable=False
+    )
+    dow: Mapped[int] = mapped_column(sa.SmallInteger, nullable=False)  # 0..6
+    start_local: Mapped[time] = mapped_column(sa.Time(timezone=False), nullable=False)
+    end_local: Mapped[time] = mapped_column(sa.Time(timezone=False), nullable=False)
+    effective_from: Mapped[date | None] = mapped_column(sa.Date)
+    effective_to: Mapped[date | None] = mapped_column(sa.Date)
 
-#     availability_id = Column(Integer, primary_key=True)
-#     business_unit_id = Column(Integer, ForeignKey("business_unit.business_unit_id"), nullable=False)
-#     user_id = Column(Integer, ForeignKey("user.user_id"), nullable=False, comment="Creator of this slot")
 
-#     start_time = Column(DateTime, nullable=False)
-#     end_time = Column(DateTime, nullable=False)
-
-#     is_booked = Column(Boolean, default=False, comment="Denormalised flag; true if a booking exists for this slot")
-#     is_blocked = Column(Boolean, default=False, comment="Manually blocked; not bookable")
-
-#     # Relationships
-#     business_unit = relationship("BusinessUnit", back_populates="availabilities")
-#     user = relationship("User", back_populates="availabilities")
-#     bookings = relationship("Booking", back_populates="availability", cascade="all, delete-orphan")
-
-#     def __repr__(self):
-#         return f"<Availability(id={self.availability_id}, unit={self.business_unit_id}, start={self.start_time})>"
-
-#     @classmethod
-#     def seed(cls, db: Session):
-#         ...
+class UnitException(BaseModel):
+    __tablename__ = "unit_exception"
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_unit_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), sa.ForeignKey("business_unit.id", ondelete="CASCADE"), nullable=False
+    )
+    starts_at_local: Mapped[datetime] = mapped_column(sa.DateTime(timezone=False), nullable=False)
+    ends_at_local: Mapped[datetime] = mapped_column(sa.DateTime(timezone=False), nullable=False)
+    is_closed: Mapped[bool] = mapped_column(
+        sa.Boolean, nullable=False, server_default=sa.text("true")
+    )
