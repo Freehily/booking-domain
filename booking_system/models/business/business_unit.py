@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING, Optional
 
 from geoalchemy2 import Geometry
 from sqlalchemy import Boolean, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import text as sa_text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
-from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from booking_system.models.base import Model
 
@@ -50,85 +51,31 @@ class BusinessUnit(Model):
 
     # Timezone & Geo
     tzid: Mapped[str] = mapped_column(String(64), default="Europe/London", nullable=False)
-    geom: Mapped[Optional[str]] = mapped_column(
-        Geometry(geometry_type="POINT", srid=4326)
-    )  # GiST index in migration
+
+    # GiST index in migration
+    geom: Mapped[Optional[str]] = mapped_column(Geometry(geometry_type="POINT", srid=4326))
 
     # Booking policy defaults (rooms can override later)
-    min_duration_minutes: Mapped[int] = mapped_column(Integer, default=15, nullable=False)
-    max_duration_minutes: Mapped[int] = mapped_column(Integer, default=180, nullable=False)
-    duration_step_minutes: Mapped[int] = mapped_column(Integer, default=15, nullable=False)
-    buffer_before_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    buffer_after_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    min_duration_minutes: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sa_text("15")
+    )
+    max_duration_minutes: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sa_text("180")
+    )
+    duration_step_minutes: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sa_text("15")
+    )
+    buffer_before_minutes: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sa_text("0")
+    )
+    buffer_after_minutes: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sa_text("0")
+    )
 
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_text("true"))
 
     # Relationships
     business: Mapped["Business"] = relationship(back_populates="units", passive_deletes=True)
 
     def __repr__(self) -> str:
         return f"<BusinessUnit(id={self.id}, name={self.name})>"
-
-    @classmethod
-    def factory(cls, business_id: int, name: str = "Main Branch", **overrides) -> "BusinessUnit":
-        import random
-
-        from faker import Faker
-
-        faker = Faker()
-        data = {
-            "business_id": business_id,
-            "name": name,
-            "unit_type": random.choice(list(UnitType)).value,
-            "address_line1": faker.street_address(),
-            "address_line2": faker.secondary_address(),
-            "city": faker.city(),
-            "postcode": faker.postcode(),
-            "country": "UK",
-            "latitude": round(faker.latitude(), 6),
-            "longitude": round(faker.longitude(), 6),
-            "is_active": False if random.randint(1, 8) == 4 else True,
-        }
-        data.update(overrides)
-        return cls(**data)
-
-    @classmethod
-    def seed(cls, db: Session):
-        """
-        Seed the BusinessUnit table with 1-3 fake operational units per business.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
-        import random
-
-        from faker import Faker
-
-        from booking_system import get_logger
-
-        faker = Faker()
-        logger = get_logger(__name__)
-
-        businesses = db.query(Business).all()
-
-        if not businesses:
-            logger.info("No businesses found. Seeding businesses first.")
-            Business.seed(db=db)
-            businesses = db.query(Business).all()
-
-        business_unit_ids = []
-
-        for business in businesses:
-            unit_count = random.randint(1, 3)
-
-            for i in range(unit_count):
-                name = "Main Branch" if i == 0 else f"{faker.word().capitalize()} Branch"
-                unit = cls.factory(business_id=business.id, name=name)
-                db.add(unit)
-                db.flush()
-                business_unit_ids.append(unit.id)
-
-        db.commit()
-        logger.info(
-            f"Seeded {len(business_unit_ids)} business units across {len(businesses)} businesses."
-        )

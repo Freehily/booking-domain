@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy import String
 from sqlalchemy.dialects.postgresql import CITEXT, UUID
-from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from booking_system.models.base import Model
 
@@ -39,20 +39,3 @@ class Business(Model):
 
     def __repr__(self) -> str:
         return f"<Business(id={self.id}, name={self.name})>"
-
-    @classmethod
-    def factory(cls) -> "Business":
-        from faker import Faker
-
-        faker = Faker()
-        return cls(
-            name=f"{faker.company()}",
-            email=faker.unique.company_email(),
-            phone_number=faker.msisdn()[:20],
-        )
-
-    @classmethod
-    def seed(cls, db: Session, count: int = 10) -> None:
-        for _ in range(count):
-            db.add(cls.factory())
-        db.commit()

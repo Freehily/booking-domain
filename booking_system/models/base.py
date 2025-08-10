@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import MetaData, TIMESTAMP, func
+from sqlalchemy import TIMESTAMP, MetaData, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 _NAMING = {
@@ -19,6 +19,7 @@ class BaseModel(DeclarativeBase):
     """
     Single declarative base for all models.
     """
+
     metadata = MetaData(naming_convention=_NAMING)
 
 
@@ -26,6 +27,7 @@ class TimestampMixin:
     """
     UTC timestamps on every row.
     """
+
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True),
         server_default=func.now(),
@@ -54,11 +56,5 @@ class Model(BaseModel, TimestampMixin, ReprMixin):
     """
     Abstract base for your concrete models.
     """
-    __abstract__ = True
 
-    @classmethod
-    def seed(cls, db_session, *_, **__) -> None:
-        """
-        Optionally override in concrete models
-        """
-        raise NotImplementedError(f"{cls.__name__}.seed() not implemented")
+    __abstract__ = True
