@@ -21,14 +21,14 @@ class Business(BaseModel):
     __table_args__ = {"comment": "Tenant-level business entity."}
 
     id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, comment="Business ID"
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, comment="Business ID."
     )
-    name: Mapped[str] = mapped_column(String(150), nullable=False, comment="Business name")
+    name: Mapped[str] = mapped_column(String(150), nullable=False, comment="Business name.")
     email: Mapped[Optional[str]] = mapped_column(
-        CITEXT, nullable=True, index=True, comment="Contact email"
+        CITEXT, nullable=True, index=True, comment="Contact email."
     )
     phone_number: Mapped[Optional[str]] = mapped_column(
-        String(20), nullable=True, comment="Optional contact number"
+        String(20), nullable=True, comment="Optional contact number."
     )
 
     # Relationships

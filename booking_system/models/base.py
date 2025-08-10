@@ -44,6 +44,10 @@ class TimestampMixin:
 
 
 class ReprMixin:
+    """
+    Custom __repr__ method for models.
+    """
+
     def __repr__(self) -> str:
         cls = type(self).__name__
         guess: Any = getattr(self, "id", None)
