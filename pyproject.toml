@@ -51,3 +51,6 @@ known_first_party = ["booking_system"]
 [tool.ruff]
 line-length = 100
 extend-select = ["I"]
+
+[tool.poetry.scripts]
+booking-cli = "booking_system.cli:cli"

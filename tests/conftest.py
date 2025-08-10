@@ -28,14 +28,14 @@ def _run_alembic_upgrade(url: str) -> None:
 
 @pytest.fixture(scope="session")
 def engine():
-    engine = create_engine(TEST_DB_URL, future=True)
+    engine = create_engine(TEST_DB_URL, future=True)  # type: ignore
     # Ensure extensions exist before migrations (idempotent)
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS citext"))
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist"))
 
-    _run_alembic_upgrade(TEST_DB_URL)
+    _run_alembic_upgrade(TEST_DB_URL)  # type: ignore
 
     # sanity: crash fast if tables didn’t appear
     with engine.connect() as conn:

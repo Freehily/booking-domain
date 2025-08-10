@@ -3,7 +3,7 @@ import click
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from booking_system.seeders.business import seed_businesses
+from booking_system.seeders.business_seed import seed_businesses
 
 
 @click.group()
