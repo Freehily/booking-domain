@@ -152,6 +152,10 @@ seed:
 count:
 	@DATABASE_URL="$(ACTIVE_DB_URL)" $(POETRY) run booking-cli count
 
+seed-all:
+	@echo "Seeding everything"
+	@DATABASE_URL="$(ACTIVE_DB_URL)" $(POETRY) run booking-cli seed-all
+
 # =======================
 # Browsers / shells
 # =======================
@@ -192,8 +196,3 @@ test:
 .PHONY: db-url
 db-url:
 	@echo "$(ACTIVE_DB_URL)"
-
-
-seed-all:
-	@echo "Seeding everything"
-	@DATABASE_URL="$(ACTIVE_DB_URL)" $(POETRY) run booking-cli seed-all

@@ -1,4 +1,3 @@
-# booking.py
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -12,14 +11,6 @@ from booking_system.models.base import BaseModel
 if TYPE_CHECKING:
     from booking_system.models.app_user import AppUser
     from booking_system.models.business.business_unit_room import BusinessUnitRoom
-
-
-class BookingStatus(BaseModel):
-    __tablename__ = "booking_status"
-    __table_args__ = {"comment": "Lookup of allowed booking statuses."}
-
-    status_key: Mapped[str] = mapped_column(sa.String(32), primary_key=True)
-    description: Mapped[str | None] = mapped_column(sa.String(255))
 
 
 class Booking(BaseModel):

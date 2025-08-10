@@ -6,6 +6,7 @@ from sqlalchemy import text as sa_text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from booking_system.domain.roles import AppRoleKey
 from booking_system.models.base import BaseModel
 
 if TYPE_CHECKING:
@@ -33,17 +34,16 @@ class AppUser(BaseModel):
         String(32),
         ForeignKey("app_role.role_key", ondelete="RESTRICT"),
         nullable=False,
-        server_default="consumer",
+        server_default=AppRoleKey.CONSUMER.value,
     )
 
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_text("true"))
 
     # Relationships
-
-    # Employees (business roles)
     employees: Mapped[list["Employee"]] = relationship(
         "Employee", back_populates="user", cascade="all, delete-orphan"
     )
+
     addresses: Mapped[list["UserAddress"]] = relationship(
         "UserAddress", back_populates="user", cascade="all, delete-orphan"
     )
