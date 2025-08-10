@@ -1,50 +1,41 @@
-# from sqlalchemy import Column, ForeignKey, Integer, String, Text
-# from sqlalchemy.orm import Session, relationship
+import uuid
 
-# from booking_system import get_logger
-# from booking_system.models.base import BaseModel
+from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-# logger = get_logger(__name__)
+from booking_system.models.base import BaseModel
 
 
-# class BusinessUnitProfile(BaseModel):
-#     """
-#     Represents the public-facing profile of a business unit, including marketing content.
+class BusinessUnitProfile(BaseModel):
+    """
+    Public-facing profile for a unit (used in search/listing pages).
+    One-to-one with BusinessUnit.
+    """
 
-#     This data is shown in search results, business listings, and promotional pages.
+    __tablename__ = "business_unit_profile"
+    __table_args__ = {"comment": "Marketing & branding data for a business unit."}
 
-#     In a lot of cases the business profile of a unit will match that of a business in general.
-#     """
-#     __tablename__ = "business_unit_profile"
-#     __table_args__ = {
-#         'comment': 'Contains marketing and branding data for a business unit.'
-#     }
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
 
-#     profile_id = Column(Integer, primary_key=True, comment="Unique ID for the profile")
-#     business_unit_id = Column(
-#         Integer, ForeignKey("business_unit.business_unit_id"),
-#         nullable=False,
-#         comment="Associated business ID"
-#     )
-#     profile_photo = Column(String(255), nullable=True, comment="URL of a profile photo")
-#     tagline = Column(String(255), nullable=True, comment="Short catchy tagline")
-#     bio = Column(Text, nullable=True, comment="Longer business description")
-#     website_url = Column(String(255), nullable=True, comment="Business website URL")
-#     instagram_handle = Column(String(100), nullable=True, comment="Instagram username")
-#     facebook_handle = Column(String(100), nullable=True, comment="Facebook username")
+    business_unit_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("business_unit.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
 
-#     #  Relationships
-#     business_unit = relationship("BusinessUnit", back_populates="profile")
+    profile_photo: Mapped[str | None] = mapped_column(String(255))
+    tagline: Mapped[str | None] = mapped_column(String(255))
+    bio: Mapped[str | None] = mapped_column(Text)
+    website_url: Mapped[str | None] = mapped_column(String(255))
+    instagram_handle: Mapped[str | None] = mapped_column(String(100))
+    facebook_handle: Mapped[str | None] = mapped_column(String(100))
 
-#     def __repr__(self):
-#         return f"<BusinessUnitProfile(id={self.profile_id}, name={self.name})>"
+    # Relationship
+    business_unit = relationship("BusinessUnit", back_populates="profile", passive_deletes=True)
 
-#     @classmethod
-#     def seed(cls, db: Session):
-#         """
-#         Seed the BusinessUnitProfile table.
-
-#         Args:
-#             db (Session): SQLAlchemy session.
-#         """
-#         ...
+    def __repr__(self) -> str:
+        return f"<BusinessUnitProfile(id={self.id}, unit_id={self.business_unit_id})>"

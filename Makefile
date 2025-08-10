@@ -100,3 +100,8 @@ psql:
 test:
 	@TEST_DATABASE_URL="postgresql+psycopg2://$(DB_USER):$(DB_PASSWORD)@localhost:$(DB_HOST_PORT)/$(DB_NAME)?sslmode=disable" \
 	  $(POETRY) run pytest -q
+
+db-rev:
+	@DATABASE_URL="$(DB_URL_LOCAL)" poetry run alembic current -v
+db-heads:
+	@poetry run alembic heads

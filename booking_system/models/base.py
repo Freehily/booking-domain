@@ -15,7 +15,7 @@ _NAMING = {
 }
 
 
-class BaseModel(DeclarativeBase):
+class DeclarativeBaseModel(DeclarativeBase):
     """
     Single declarative base for all models.
     """
@@ -52,7 +52,7 @@ class ReprMixin:
         return f"<{cls}(id={guess})>"
 
 
-class Model(BaseModel, TimestampMixin, ReprMixin):
+class BaseModel(DeclarativeBaseModel, TimestampMixin, ReprMixin):
     """
     Abstract base for your concrete models.
     """

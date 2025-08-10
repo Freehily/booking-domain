@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 
 from booking_system import get_logger, models
-from booking_system.models.base import BaseModel
+from booking_system.models.base import DeclarativeBaseModel
 
 logger = get_logger(__name__)
 
@@ -21,21 +21,19 @@ DATABASE_URL = f"postgresql://{user}:{password}@{host}:{port}/{database}"
 engine = create_engine(DATABASE_URL, connect_args={"sslmode": "require"})
 
 if __name__ == "__main__":
-    confirm = input(
-        "⚠ This will DROP ALL TABLES in the database. Continue? (y/N): "
-    ).strip().lower()
+    confirm = (
+        input("⚠ This will DROP ALL TABLES in the database. Continue? (y/N): ").strip().lower()
+    )
     if confirm == "y":
 
-        confirm = input(
-            "...Are you absolutely sure? (y/N): "
-        ).strip().lower()
+        confirm = input("...Are you absolutely sure? (y/N): ").strip().lower()
 
         if confirm == "y":
 
             print("Dropping all tables...")
-            BaseModel.metadata.drop_all(bind=engine)
+            DeclarativeBaseModel.metadata.drop_all(bind=engine)
             print("Creating all tables...")
-            BaseModel.metadata.create_all(bind=engine)
+            DeclarativeBaseModel.metadata.create_all(bind=engine)
             print("✅ Database reset complete.")
         else:
             print("❌ Cancelled.")

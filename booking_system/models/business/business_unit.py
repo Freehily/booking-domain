@@ -10,10 +10,12 @@ from sqlalchemy import text as sa_text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from booking_system.models.base import Model
+from booking_system.models.base import BaseModel
 
 if TYPE_CHECKING:
     from booking_system.models.business.business import Business
+    from booking_system.models.business.business_unit_profile import BusinessUnitProfile
+    from booking_system.models.business.employee import Employee
 
 
 class UnitType(str, Enum):
@@ -23,7 +25,7 @@ class UnitType(str, Enum):
     HOME_VISIT = "home_visit"
 
 
-class BusinessUnit(Model):
+class BusinessUnit(BaseModel):
     """
     Operational location or mobile unit under a business.
     """
@@ -76,6 +78,18 @@ class BusinessUnit(Model):
 
     # Relationships
     business: Mapped["Business"] = relationship(back_populates="units", passive_deletes=True)
+    employees: Mapped[list["Employee"]] = relationship(
+        "Employee",
+        back_populates="business_unit",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    profile: Mapped["BusinessUnitProfile"] = relationship(
+        "BusinessUnitProfile",
+        back_populates="business_unit",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
     def __repr__(self) -> str:
         return f"<BusinessUnit(id={self.id}, name={self.name})>"

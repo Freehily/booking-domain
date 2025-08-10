@@ -5,13 +5,14 @@ from sqlalchemy import String
 from sqlalchemy.dialects.postgresql import CITEXT, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from booking_system.models.base import Model
+from booking_system.models.base import BaseModel
 
 if TYPE_CHECKING:
     from booking_system.models.business.business_unit import BusinessUnit
+    from booking_system.models.business.employee import Employee
 
 
-class Business(Model):
+class Business(BaseModel):
     """
     Business entity representing a tenant in the booking system.
     """
@@ -35,6 +36,9 @@ class Business(Model):
         back_populates="business",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+    employees: Mapped[list["Employee"]] = relationship(
+        back_populates="business", cascade="all, delete-orphan", passive_deletes=True
     )
 
     def __repr__(self) -> str:
