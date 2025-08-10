@@ -1,54 +1,64 @@
-from abc import ABCMeta, abstractmethod
+from __future__ import annotations
 
-from sqlalchemy import TIMESTAMP, Column, func
-from sqlalchemy.ext.declarative import DeclarativeMeta, declarative_base
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import MetaData, TIMESTAMP, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+_NAMING = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
 
 
-class BaseModelMeta(DeclarativeMeta, ABCMeta):
+class BaseModel(DeclarativeBase):
     """
-    Helper class to combine SQLAlchemy's DeclarativeMeta with ABCMeta
+    Single declarative base for all models.
     """
-    ...
-
-
-# Use the custom metaclass in the declarative base
-Base = declarative_base(metaclass=BaseModelMeta)
+    metadata = MetaData(naming_convention=_NAMING)
 
 
 class TimestampMixin:
     """
-    Timestamps stored in UTC for consistency across systems.
+    UTC timestamps on every row.
     """
-    created_at = Column(
+    created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True),
         server_default=func.now(),
         nullable=False,
-        comment="UTC timestamp when the record was created"
+        comment="UTC timestamp when the record was created",
     )
-    updated_at = Column(
+    updated_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True),
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
-        comment="UTC timestamp when the record was last updated"
+        comment="UTC timestamp when the record was last updated",
     )
 
 
-class BaseModel(Base, TimestampMixin, metaclass=BaseModelMeta):
+class ReprMixin:
+    def __repr__(self) -> str:
+        cls = type(self).__name__
+        guess: Any = getattr(self, "id", None)
+        if guess is None:
+            guess = next((getattr(self, a) for a in dir(self) if a.endswith("_id")), None)
+        return f"<{cls}(id={guess})>"
+
+
+class Model(BaseModel, TimestampMixin, ReprMixin):
     """
-    Abstract base model combining SQLAlchemy Base with timestamp tracking.
+    Abstract base for your concrete models.
     """
     __abstract__ = True
 
-    @abstractmethod
-    def seed(self, db_session) -> None:
+    @classmethod
+    def seed(cls, db_session, *_, **__) -> None:
         """
-        Implement in concrete models to define seed behavior.
+        Optionally override in concrete models
         """
-        raise NotImplementedError("Subclasses must implement this method.")
-
-    def __repr__(self):
-        cls = self.__class__.__name__
-        # fallback for id column detection
-        id_attr = getattr(self, 'id', getattr(self, f"{cls.lower()}_id", None))
-        return f"<{cls}(id={id_attr})>"
+        raise NotImplementedError(f"{cls.__name__}.seed() not implemented")

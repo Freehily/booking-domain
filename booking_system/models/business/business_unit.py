@@ -1,18 +1,18 @@
-import random
+from __future__ import annotations
+
+import uuid
 from enum import Enum
+from typing import TYPE_CHECKING, Optional
 
-from faker import Faker
-from sqlalchemy import Boolean, Column
-from sqlalchemy import Enum as PgEnum
-from sqlalchemy import Float, ForeignKey, Integer, String
-from sqlalchemy.orm import Session, relationship
+from geoalchemy2 import Geometry
+from sqlalchemy import Boolean, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
-from booking_system import get_logger
-from booking_system.models.base import BaseModel
-from booking_system.models.business import Business
+from booking_system.models.base import Model
 
-logger = get_logger(__name__)
-faker = Faker()
+if TYPE_CHECKING:
+    from booking_system.models.business.business import Business
 
 
 class UnitType(str, Enum):
@@ -22,49 +22,60 @@ class UnitType(str, Enum):
     HOME_VISIT = "home_visit"
 
 
-class BusinessUnit(BaseModel):
+class BusinessUnit(Model):
     """
-    Represents a distinct operational site or mobile unit under a business.
+    Operational location or mobile unit under a business.
+    """
 
-    Used to define where services are physically offered. In many cases, a business
-    will have a single unit, but support is included for franchises, salons, or mobile vans.
-    """
     __tablename__ = "business_unit"
-    __table_args__ = {
-            'comment': 'Represents operational units (e.g., salons, vans) linked to a parent business.'
-    }
-
-    business_unit_id = Column(Integer, primary_key=True, comment="Unique ID for the business unit")
-    business_id = Column(Integer, ForeignKey('business.business_id'), nullable=False, comment="Parent business ID")
-    name = Column(String(100), nullable=False, default='Main Branch', comment="Name/label of the unit")
-    unit_type = Column(
-        PgEnum(
-            UnitType,
-            name="unit_type_enum",
-            create_type=True,
-            values_callable=lambda obj: [e.value for e in obj]),
-        nullable=True,
-        comment="Unit type: salon, van, mobile, etc."
+    __table_args__ = (
+        UniqueConstraint("business_id", "name", name="uq_unit_name_per_business"),
+        {"comment": "Operational units (salons, vans, etc.) linked to a business."},
     )
-    address_line1 = Column(String(255), nullable=False, comment="Address line 1")
-    address_line2 = Column(String(255), nullable=True, comment="Address line 2 (optional)")
-    city = Column(String(100), nullable=False, comment="City")
-    postcode = Column(String(20), nullable=False, comment="Postcode")
-    country = Column(String(100), default='UK', comment="Country (default: UK)")
-    latitude = Column(Float, nullable=True, comment="Latitude for mapping")
-    longitude = Column(Float, nullable=True, comment="Longitude for mapping")
-    is_active = Column(Boolean, default=True, comment="Marks whether this unit is currently operational")
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("business.id", ondelete="CASCADE"), nullable=False
+    )
+
+    name: Mapped[str] = mapped_column(String(100), nullable=False, default="Main Branch")
+    unit_type: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    address_line1: Mapped[str] = mapped_column(String(255), nullable=False)
+    address_line2: Mapped[Optional[str]] = mapped_column(String(255))
+    city: Mapped[str] = mapped_column(String(100), nullable=False)
+    postcode: Mapped[str] = mapped_column(String(20), nullable=False)
+    country: Mapped[str] = mapped_column(String(100), default="UK", nullable=False)
+
+    # Timezone & Geo
+    tzid: Mapped[str] = mapped_column(String(64), default="Europe/London", nullable=False)
+    geom: Mapped[Optional[str]] = mapped_column(
+        Geometry(geometry_type="POINT", srid=4326)
+    )  # GiST index in migration
+
+    # Booking policy defaults (rooms can override later)
+    min_duration_minutes: Mapped[int] = mapped_column(Integer, default=15, nullable=False)
+    max_duration_minutes: Mapped[int] = mapped_column(Integer, default=180, nullable=False)
+    duration_step_minutes: Mapped[int] = mapped_column(Integer, default=15, nullable=False)
+    buffer_before_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    buffer_after_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     # Relationships
-    business = relationship("Business", back_populates="units", cascade="all, delete-orphan")
-    employees = relationship("Employee", back_populates="business_unit", cascade="all, delete-orphan")
-    availabilities = relationship("Availability", back_populates="business_unit", cascade="all, delete-orphan")
+    business: Mapped["Business"] = relationship(back_populates="units", passive_deletes=True)
 
-    def __repr__(self):
-        return f"<BusinessUnit(id={self.business_unit_id}, name={self.name})>"
+    def __repr__(self) -> str:
+        return f"<BusinessUnit(id={self.id}, name={self.name})>"
 
     @classmethod
     def factory(cls, business_id: int, name: str = "Main Branch", **overrides) -> "BusinessUnit":
+        import random
+
+        from faker import Faker
+
+        faker = Faker()
         data = {
             "business_id": business_id,
             "name": name,
@@ -89,6 +100,15 @@ class BusinessUnit(BaseModel):
         Args:
             db (Session): SQLAlchemy session.
         """
+        import random
+
+        from faker import Faker
+
+        from booking_system import get_logger
+
+        faker = Faker()
+        logger = get_logger(__name__)
+
         businesses = db.query(Business).all()
 
         if not businesses:
@@ -103,10 +123,12 @@ class BusinessUnit(BaseModel):
 
             for i in range(unit_count):
                 name = "Main Branch" if i == 0 else f"{faker.word().capitalize()} Branch"
-                unit = cls.factory(business_id=business.business_id, name=name)
+                unit = cls.factory(business_id=business.id, name=name)
                 db.add(unit)
                 db.flush()
-                business_unit_ids.append(unit.business_unit_id)
+                business_unit_ids.append(unit.id)
 
         db.commit()
-        logger.info(f"Seeded {len(business_unit_ids)} business units across {len(businesses)} businesses.")
+        logger.info(
+            f"Seeded {len(business_unit_ids)} business units across {len(businesses)} businesses."
+        )

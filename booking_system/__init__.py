@@ -2,6 +2,8 @@ import logging
 import os
 import sys
 
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
 
 def setup_logging(level=None):
     """
@@ -20,7 +22,7 @@ def setup_logging(level=None):
         level=level,
         format="%(asctime)s.%(msecs)03d [%(levelname)s] %(name)s:%(lineno)d: %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
-        handlers=[logging.StreamHandler(sys.stdout)]
+        handlers=[logging.StreamHandler(sys.stdout)],
     )
 
     # If debug level, enable lower-level logs from SQLAlchemy and others

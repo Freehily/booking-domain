@@ -1,79 +1,58 @@
-from typing import Optional
+import uuid
+from typing import TYPE_CHECKING, List, Optional
 
-from faker import Faker
-from sqlalchemy import Column, Integer, String
-from sqlalchemy.orm import Session, relationship
+from sqlalchemy import String
+from sqlalchemy.dialects.postgresql import CITEXT, UUID
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
-from booking_system import get_logger
-from booking_system.models.base import BaseModel
+from booking_system.models.base import Model
 
-logger = get_logger(__name__)
-faker = Faker()
+if TYPE_CHECKING:
+    from booking_system.models.business.business_unit import BusinessUnit
 
 
-class Business(BaseModel):
+class Business(Model):
     """
-    Represents a business entity on the platform that offers grooming services.
+    Business entity representing a tenant in the booking system.
     """
+
     __tablename__ = "business"
-    __table_args__ = {
-        'comment': 'Businesses core business login and identity information.'
-    }
+    __table_args__ = {"comment": "Tenant-level business entity."}
 
-    business_id = Column(
-        Integer,
-        primary_key=True,
-        comment="Unique ID for the business"
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, comment="Business ID"
     )
-
-    name = Column(
-        String(150),
-        nullable=False,
-        comment="Business name"
+    name: Mapped[str] = mapped_column(String(150), nullable=False, comment="Business name")
+    email: Mapped[Optional[str]] = mapped_column(
+        CITEXT, nullable=True, index=True, comment="Contact email"
     )
-
-    email = Column(
-        String(255),
-        unique=True,
-        index=True,
-        nullable=False,
-        comment="Business contact email"
-    )
-
-    phone_number = Column(
-        String(20),
-        nullable=True,
-        comment="Optional contact number"
+    phone_number: Mapped[Optional[str]] = mapped_column(
+        String(20), nullable=True, comment="Optional contact number"
     )
 
     # Relationships
-    # profile = relationship("BusinessProfile", back_populates="business")
-    units = relationship("BusinessUnit", back_populates="business", cascade="all, delete-orphan")
-    employees = relationship("Employee", back_populates="business", cascade="all, delete-orphan")
+    units: Mapped[List["BusinessUnit"]] = relationship(
+        back_populates="business",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
-    def __repr__(self):
-        return f"<Business(id={self.business_id}, name={self.name})>"
+    def __repr__(self) -> str:
+        return f"<Business(id={self.id}, name={self.name})>"
 
     @classmethod
     def factory(cls) -> "Business":
+        from faker import Faker
+
+        faker = Faker()
         return cls(
-            firebase_uid=faker.uuid4(),
-            name=f"{faker.company()} {faker.company_suffix()}",
+            name=f"{faker.company()}",
             email=faker.unique.company_email(),
-            phone_number=faker.phone_number()[:20],
+            phone_number=faker.msisdn()[:20],
         )
 
     @classmethod
-    def seed(cls, db: Session, count: Optional[int] = 10):
-        """
-        Seed the Business table with fake business identities.
-
-        Args:
-            db (Session): SQLAlchemy session.
-            count (Optional[int]): Number of fake businesses to create.
-        """
+    def seed(cls, db: Session, count: int = 10) -> None:
         for _ in range(count):
             db.add(cls.factory())
-
         db.commit()
-        logger.info(f"Seeded {count} businesses.")
