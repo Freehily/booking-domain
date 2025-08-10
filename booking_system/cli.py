@@ -4,7 +4,13 @@ import click
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
+from booking_system.db import get_db_session
+from booking_system.seeders.availability_seed import seed_rooms, seed_weekly_hours
+from booking_system.seeders.booking_seed import seed_demo_bookings
 from booking_system.seeders.business_seed import seed_businesses, seed_demo
+from booking_system.seeders.lookups_seed import seed_lookups
+from booking_system.seeders.people_seed import seed_employees, seed_unit_profiles
+from booking_system.seeders.pet_seed import seed_pets
 
 
 def _session_from_url(url: str):
@@ -16,6 +22,27 @@ def _session_from_url(url: str):
 @click.group()
 def cli():
     """Developer utilities for seeding/counting demo data."""
+
+
+@cli.command("seed-all")
+def seed_all_cmd():
+    """Seed lookups, business/unit profiles, employees, rooms, hours, and demo bookings."""
+    with get_db_session() as db:
+        seed_lookups(db)
+        seed_unit_profiles(db)
+        seed_employees(db)
+        seed_rooms(db)
+        seed_weekly_hours(db)
+        seed_demo_bookings(db)
+        seed_pets(db, per_user=1)
+    click.echo("Seeded: lookups, people, rooms, hours, bookings")
+
+
+@cli.command("seed-lookups")
+def seed_lookups_cmd():
+    with get_db_session() as db:
+        seed_lookups(db)
+    click.echo("Seeded lookups.")
 
 
 @cli.command("seed")

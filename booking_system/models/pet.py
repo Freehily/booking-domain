@@ -1,4 +1,3 @@
-# pet.py
 import uuid
 
 import sqlalchemy as sa

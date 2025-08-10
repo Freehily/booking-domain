@@ -255,3 +255,21 @@ make seed PROFILE=supabase
 # Web UI to Supabase:
 make supabase-ui
 ```
+
+Creating migrations (Alembic)
+
+```bash
+make rev m="describe the change" PROFILE=local
+```
+
+Apply that new migration to your local DB.
+
+```bash
+make migrate PROFILE=local
+```
+
+Apply that new migration to supabase.
+
+```bash
+make migrate PROFILE=supabase
+```

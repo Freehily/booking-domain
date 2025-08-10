@@ -1,10 +1,14 @@
 import uuid
+from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from booking_system.models.base import BaseModel
+
+if TYPE_CHECKING:
+    from booking_system.models.booking import Booking
 
 
 class BusinessUnitRoom(BaseModel):
@@ -32,6 +36,6 @@ class BusinessUnitRoom(BaseModel):
     )
 
     business_unit = relationship("BusinessUnit", back_populates="rooms")
-    bookings = relationship(
+    bookings: Mapped[list["Booking"]] = relationship(
         "Booking", back_populates="room", cascade="all, delete-orphan", passive_deletes=True
     )

@@ -1,12 +1,17 @@
 # booking.py
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from booking_system.models.base import BaseModel
+
+if TYPE_CHECKING:
+    from booking_system.models.app_user import AppUser
+    from booking_system.models.business.business_unit_room import BusinessUnitRoom
 
 
 class BookingStatus(BaseModel):
@@ -48,6 +53,7 @@ class Booking(BaseModel):
         server_default="hold",
     )
     hold_expires_at_utc: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
-    room = relationship("BusinessUnitRoom", back_populates="bookings")
-    user = relationship("AppUser", back_populates="bookings")
-    user = relationship("AppUser", back_populates="bookings")
+
+    # Relationships
+    room: Mapped["BusinessUnitRoom"] = relationship("BusinessUnitRoom", back_populates="bookings")
+    user: Mapped["AppUser"] = relationship("AppUser", back_populates="bookings")

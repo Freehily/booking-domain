@@ -251,6 +251,23 @@ def upgrade() -> None:
             {"role_key": "admin", "display_name": "Admin"},
         ],
     )
+    op.execute(
+        """
+        ALTER TABLE booking
+        DROP CONSTRAINT IF EXISTS no_overlap_per_room
+    """
+    )
+    op.execute(
+        """
+        ALTER TABLE booking
+        ADD CONSTRAINT no_overlap_per_room
+        EXCLUDE USING gist (
+          room_id        WITH =,
+          occupied_range WITH &&
+        )
+        WHERE (status_key IN ('confirmed','checked_in'))
+    """
+    )
     # ### end Alembic commands ###
 
 
@@ -264,4 +281,20 @@ def downgrade() -> None:
     op.drop_table("app_user")
     op.drop_table("employee_role")
     op.drop_table("app_role")
+    op.execute(
+        """
+        ALTER TABLE booking
+        DROP CONSTRAINT IF EXISTS no_overlap_per_room
+    """
+    )
+    op.execute(
+        """
+        ALTER TABLE booking
+        ADD CONSTRAINT no_overlap_per_room
+        EXCLUDE USING gist (
+          room_id        WITH =,
+          occupied_range WITH &&
+        )
+    """
+    )
     # ### end Alembic commands ###
