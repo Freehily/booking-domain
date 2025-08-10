@@ -1,32 +1,28 @@
-# from sqlalchemy import Column, ForeignKey, Integer, String
-# from sqlalchemy.orm import Session, relationship
+import uuid
+from datetime import date
 
-# from booking_system.models.base import BaseModel
+from sqlalchemy import Date, ForeignKey, String
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from booking_system.models.base import BaseModel
 
 
-# class UserProfile(BaseModel):
-#     """
-#     Stores user-specific profile details that may change over time.
-#     """
-#     __tablename__ = 'user_profile'
-#     __table_args__ = {
-#         'comment': 'Stores user-specific profile details.'
-#     }
+class UserProfile(BaseModel):
+    __tablename__ = "user_profile"
+    __table_args__ = {"comment": "User profile details (1:1 with AppUser)."}
 
-#     profile_id = Column(Integer, primary_key=True)
-#     user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False, unique=True)
-#     title = Column(String(100), nullable=True, comment="User's title, e.g., Mr, Ms, Dr")
-#     forename = Column(String(100), nullable=False, comment="First name")
-#     surname = Column(String(100), nullable=False, comment="Last name")
-#     date_of_birth = Column(String(20), nullable=True, comment="Optional date of birth")
-#     profile_picture_url = Column(String(255), nullable=True, comment="Optional profile image URL")
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("app_user.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
 
-#     # Relationships
-#     user = relationship("User", back_populates="profiles")
+    title: Mapped[str | None] = mapped_column(String(32))
+    first_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    last_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    date_of_birth: Mapped[date | None] = mapped_column(Date)
+    profile_picture_url: Mapped[str | None] = mapped_column(String(255))
 
-#     def __repr__(self):
-#         return f"<UserProfile(id={self.profile_id}, name={self.name})>"
-
-#     @classmethod
-#     def seed(cls, db: Session):
-#         ...
+    # Relationships
+    user = relationship("AppUser", back_populates="profile", passive_deletes=True)

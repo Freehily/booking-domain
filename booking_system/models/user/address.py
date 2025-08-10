@@ -1,35 +1,38 @@
-# from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
-# from sqlalchemy.orm import Session, relationship
+import uuid
 
-# from booking_system.models.base import BaseModel
+from geoalchemy2 import Geometry
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, String
+from sqlalchemy import text as sa_text
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from booking_system.models.base import BaseModel
 
 
-# class UserAddress(BaseModel):
-#     """
-#     Stores structured addresses for users.
-#     Allows for multiple address types (home, billing, etc.).
-#     """
-#     __tablename__ = 'user_address'
-#     __table_args__ = {
-#         'comment': 'Stores structured addresses for users.'
-#     }
+class UserAddress(BaseModel):
+    __tablename__ = "user_address"
+    __table_args__ = (
+        CheckConstraint("address_type in ('home','billing','work')", name="address_type_valid"),
+        {"comment": "Structured addresses for users; one optional primary."},
+    )
 
-#     address_id = Column(Integer, primary_key=True)
-#     user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
-#     address_line1 = Column(String(255), nullable=False, comment="Primary address line")
-#     address_line2 = Column(String(255), nullable=True, comment="Secondary address line (optional)")
-#     city = Column(String(100), nullable=False, comment="City or locality")
-#     postcode = Column(String(20), nullable=False, comment="Postcode")
-#     country = Column(String(100), nullable=False, default='UK', comment="Country")
-#     address_type = Column(String(50), nullable=True, comment="Type of address (e.g., billing, home, work)")
-#     is_primary = Column(Boolean, default=False, comment="Is this the user's primary address?")
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("app_user.id", ondelete="CASCADE"),
+        nullable=False,
+    )
 
-#     # Relationships
-#     user = relationship("User", back_populates="addresses")
+    address_line1: Mapped[str] = mapped_column(String(255), nullable=False)
+    address_line2: Mapped[str | None] = mapped_column(String(255))
+    city: Mapped[str] = mapped_column(String(100), nullable=False)
+    postcode: Mapped[str] = mapped_column(String(20), nullable=False)
+    country: Mapped[str] = mapped_column(String(100), nullable=False, default="UK")
+    address_type: Mapped[str] = mapped_column(String(32), nullable=False, server_default="home")
+    is_primary: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=sa_text("false")
+    )
 
-#     def __repr__(self):
-#         return f"<UserAddress(id={self.address_id}, name={self.name})>"
-
-#     @classmethod
-#     def seed(cls, db: Session):
-#         ...
+    # Relationships
+    user = relationship("AppUser", back_populates="addresses", passive_deletes=True)
+    geom: Mapped[str | None] = mapped_column(Geometry(geometry_type="POINT", srid=4326))

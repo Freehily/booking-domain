@@ -20,7 +20,6 @@ class City:
     lat: float
 
 
-# A small UK sample; extend as needed
 UK_CITIES: list[City] = [
     City("London", -0.1278, 51.5074),
     City("Manchester", -2.2446, 53.4839),
@@ -36,8 +35,19 @@ UK_CITIES: list[City] = [
 
 
 def wkt_point(lon: float, lat: float) -> str:
-    """Return a WKT Point with SRID for PostGIS without extra libraries."""
+    """Return a WKT Point with SRID for PostGIS."""
     return f"SRID=4326;POINT({lon} {lat})"
+
+
+def _unit_policy_defaults() -> dict:
+    """Explicit defaults so seeds don't rely on DB server defaults."""
+    return {
+        "min_duration_minutes": 30,
+        "max_duration_minutes": 240,
+        "duration_step_minutes": 15,
+        "buffer_before_minutes": 0,
+        "buffer_after_minutes": 15,
+    }
 
 
 def create_business(
@@ -70,7 +80,7 @@ def create_unit(
     overrides: dict | None = None,
 ) -> BusinessUnit:
     c = city or random.choice(UK_CITIES)
-    data = {
+    data: dict = {
         "id": uuid.uuid4(),
         "business_id": business_id,
         "name": name,
@@ -82,8 +92,8 @@ def create_unit(
         "country": "UK",
         "tzid": "Europe/London",
         "geom": wkt_point(c.lon, c.lat),
-        # server defaults exist for policy + is_active, but it's tidy to be explicit:
         "is_active": True if is_active is None else is_active,
+        **_unit_policy_defaults(),  # ← make policy columns non-null everywhere
     }
     if overrides:
         data.update(overrides)
@@ -102,10 +112,7 @@ def seed_businesses(
     units_range: tuple[int, int] = (1, 3),
     deterministic: bool = False,
 ) -> list[tuple[Business, list[BusinessUnit]]]:
-    """
-    Create N businesses; for each, create 1..k units.
-    Returns [(business, [units...]), ...]
-    """
+    """Create N businesses; each gets 1..k units. Returns [(business, [units...]), ...]"""
     if deterministic:
         Faker.seed(1337)
         random.seed(1337)
@@ -123,16 +130,12 @@ def seed_businesses(
 
 
 def seed_demo(db: Session) -> list[tuple[Business, list[BusinessUnit]]]:
-    """
-    Opinionated demo seeding:
-      - 2 predictable businesses with 2 units each in known cities.
-    """
+    """Deterministic, human-readable demo data."""
     Faker.seed(2025)
     random.seed(2025)
 
-    results = []
+    results: list[tuple[Business, list[BusinessUnit]]] = []
 
-    # Paws & Co — London + Manchester
     paws = create_business(db, name="Paws & Co", email="hello@paws.co")
     results.append(
         (
@@ -144,7 +147,6 @@ def seed_demo(db: Session) -> list[tuple[Business, list[BusinessUnit]]]:
         )
     )
 
-    # GroomHub — Leeds + Birmingham
     groom = create_business(db, name="GroomHub", email="hi@groomhub.example")
     results.append(
         (

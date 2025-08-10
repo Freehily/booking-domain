@@ -231,3 +231,27 @@ The CLI uses the `DATABASE_URL` you provide. The Makefile wrappers pass the loca
 * **Autogenerate wants to drop PostGIS tables (`addrfeat`, etc.)**: env.py includes a filter to ignore extension-managed objects.
 * **`relation "idx_..." already exists`**: use `if_not_exists=True` on index creation, or drop the stray index once.
 * **Raw SQL insert fails on NOT NULL**: add server defaults at the schema level (done for unit policy + `is_active`).
+
+## Common Commands
+
+Build local version of database, seed and then test.
+
+```bash
+make db-up db-wait
+make migrate
+make seed
+make db-ui     # http://localhost:8081
+make test      # runs against local DB by default
+```
+
+
+Build supabase version of database, seed and view.
+
+```bash
+# Migrate & seed using .env PG_*:
+make migrate PROFILE=supabase
+make seed PROFILE=supabase
+
+# Web UI to Supabase:
+make supabase-ui
+```

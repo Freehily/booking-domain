@@ -36,3 +36,6 @@ class AppUser(BaseModel):
 
     # Relationships
     employees = relationship("Employee", back_populates="user", cascade="all, delete-orphan")
+    addresses = relationship("UserAddress", back_populates="user", cascade="all, delete-orphan")
+    contacts = relationship("UserContact", back_populates="user", cascade="all, delete-orphan")
+    profile = relationship("UserProfile", back_populates="user", cascade="all, delete-orphan")
