@@ -30,7 +30,11 @@ class Booking(BaseModel):
     availability_id = Column(Integer, ForeignKey("availability.availability_id"), nullable=False, comment="Chosen slot")
 
     status = Column(
-        PgEnum(BookingStatus, name="booking_status_enum", create_type=True),
+        PgEnum(
+            BookingStatus,
+            name="booking_status_enum",
+            create_type=True,
+            values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=BookingStatus.PENDING,
         comment="Booking status",

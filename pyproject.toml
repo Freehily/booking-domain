@@ -18,10 +18,15 @@ pytest = "^8.4.1"
 httpx = "^0.28.1"
 click = "^8.2.1"
 locust = "^2.38.0"
+alembic = "^1.16.4"
 
 
 [tool.poetry.group.dev.dependencies]
 ipykernel = "^6.29.5"
+pytest-postgresql = "^7.0.2"
+pytest = "^8.4.1"
+psycopg2-binary = "^2.9.10"
+alembic = "^1.16.4"
 
 [build-system]
 requires = ["poetry-core"]

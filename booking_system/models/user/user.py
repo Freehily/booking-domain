@@ -42,16 +42,15 @@ class User(BaseModel):
         String(128),
         unique=True,
         index=True,
-        nullable=False,        """
-        Seed the UserContact table.
-
-        Args:
-            db (Session): SQLAlchemy session.
-        """
+        nullable=False,
         comment="UID from Firebase Auth for identity mapping",
     )
     role = Column(
-        PgEnum(UserRole, name="user_role_enum", create_type=True),
+        PgEnum(
+            UserRole,
+            name="user_role_enum",
+            create_type=True,
+            values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=UserRole.CONSUMER,
         comment="User's platform role",

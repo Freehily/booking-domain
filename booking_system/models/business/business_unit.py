@@ -38,7 +38,14 @@ class BusinessUnit(BaseModel):
     business_id = Column(Integer, ForeignKey('business.business_id'), nullable=False, comment="Parent business ID")
     name = Column(String(100), nullable=False, default='Main Branch', comment="Name/label of the unit")
     unit_type = Column(
-        PgEnum(UnitType, name="unit_type_enum"), nullable=True, comment="Unit type: salon, van, mobile, etc.")
+        PgEnum(
+            UnitType,
+            name="unit_type_enum",
+            create_type=True,
+            values_callable=lambda obj: [e.value for e in obj]),
+        nullable=True,
+        comment="Unit type: salon, van, mobile, etc."
+    )
     address_line1 = Column(String(255), nullable=False, comment="Address line 1")
     address_line2 = Column(String(255), nullable=True, comment="Address line 2 (optional)")
     city = Column(String(100), nullable=False, comment="City")

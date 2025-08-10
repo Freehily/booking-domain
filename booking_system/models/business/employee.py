@@ -67,7 +67,11 @@ class Employee(BaseModel):
     )
 
     role = Column(
-        PgEnum(EmployeeRole, name="employee_role_enum", create_type=True),
+        PgEnum(
+            EmployeeRole,
+            name="employee_role_enum",
+            create_type=True,
+            values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=EmployeeRole.STAFF,
         comment="Role of the employee defining permission level within the business"
