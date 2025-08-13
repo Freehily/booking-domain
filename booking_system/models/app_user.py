@@ -61,6 +61,8 @@ class AppUser(BaseModel):
         server_default=sa_text("true"),
         comment="Whether the user is active.",
     )
+
+    # Relationships
     employees: Mapped[list[Employee]] = relationship(
         "Employee",
         back_populates="user",
