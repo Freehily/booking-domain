@@ -54,7 +54,7 @@ class BusinessUnitProfile(BaseModel):
         String(100), comment="Facebook handle of the business unit."
     )
 
-    # Relationship
+    # Relationships
     business_unit: Mapped["BusinessUnit"] = relationship(
         back_populates="profile",
         passive_deletes=True,

@@ -49,7 +49,6 @@ class UnitWeeklyHours(BaseModel):
         comment="FK to business_unit.",
     )
 
-    # 0=Monday … 6=Sunday (Python weekday convention)
     dow: Mapped[int] = mapped_column(
         sa.SmallInteger,
         nullable=False,
