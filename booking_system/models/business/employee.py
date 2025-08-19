@@ -32,7 +32,10 @@ class Employee(BaseModel):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, comment="unique employee ID"
+        PG_UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        comment="unique employee ID",
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -67,12 +70,19 @@ class Employee(BaseModel):
         comment="Can this employee view all units in the business?",
     )
     is_active: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, server_default=sa_text("true"), comment="Is the employee active?"
+        Boolean,
+        nullable=False,
+        server_default=sa_text("true"),
+        comment="Is the employee active?",
     )
 
     # Relationships
-    user: Mapped["AppUser"] = relationship(back_populates="employees", passive_deletes=True)
-    business: Mapped["Business"] = relationship(back_populates="employees", passive_deletes=True)
+    user: Mapped["AppUser"] = relationship(
+        back_populates="employees", passive_deletes=True
+    )
+    business: Mapped["Business"] = relationship(
+        back_populates="employees", passive_deletes=True
+    )
     business_unit: Mapped["BusinessUnit"] = relationship(
         back_populates="employees", passive_deletes=True
     )

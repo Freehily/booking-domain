@@ -24,13 +24,6 @@ class Pet(BaseModel):
         {"comment": "Pets owned by app users."},
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for the pet.",
-    )
-
     owner_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         sa.ForeignKey("app_user.id", ondelete="CASCADE"),

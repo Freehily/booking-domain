@@ -38,12 +38,6 @@ class BusinessUnit(BaseModel):
         {"comment": "Operational units (salons, vans, etc.) linked to a business."},
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for the business unit.",
-    )
     business_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("business.id", ondelete="CASCADE"),
@@ -52,7 +46,10 @@ class BusinessUnit(BaseModel):
     )
 
     name: Mapped[str] = mapped_column(
-        String(100), nullable=False, default="Main Branch", comment="Name of the business unit."
+        String(100),
+        nullable=False,
+        default="Main Branch",
+        comment="Name of the business unit.",
     )
     unit_type: Mapped[Optional[str]] = mapped_column(
         String(32), nullable=True, comment="Type of the unit (e.g., salon, van)."
@@ -70,7 +67,10 @@ class BusinessUnit(BaseModel):
         String(20), nullable=False, comment="Postal code of the business unit."
     )
     country: Mapped[str] = mapped_column(
-        String(100), default="UK", nullable=False, comment="Country of the business unit."
+        String(100),
+        default="UK",
+        nullable=False,
+        comment="Country of the business unit.",
     )
 
     # Timezone & Geo
@@ -127,7 +127,9 @@ class BusinessUnit(BaseModel):
     )
 
     # Relationships
-    business: Mapped["Business"] = relationship(back_populates="units", passive_deletes=True)
+    business: Mapped["Business"] = relationship(
+        back_populates="units", passive_deletes=True
+    )
     employees: Mapped[list["Employee"]] = relationship(
         "Employee",
         back_populates="business_unit",

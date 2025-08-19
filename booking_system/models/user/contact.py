@@ -44,13 +44,6 @@ class UserContact(BaseModel):
         {"comment": "Contact methods for a user (email/phone)."},
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for this contact row.",
-    )
-
     user_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("app_user.id", ondelete="CASCADE"),

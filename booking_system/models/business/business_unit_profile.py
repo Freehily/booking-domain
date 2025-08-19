@@ -20,13 +20,6 @@ class BusinessUnitProfile(BaseModel):
     __tablename__ = "business_unit_profile"
     __table_args__ = {"comment": "Marketing & branding data for a business unit."}
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for the business unit profile.",
-    )
-
     business_unit_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("business_unit.id", ondelete="CASCADE"),

@@ -29,13 +29,6 @@ class Booking(BaseModel):
         {"comment": "Booking details for a room by a user."},
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for the booking.",
-    )
-
     room_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         sa.ForeignKey("business_unit_room.id", ondelete="RESTRICT"),
@@ -90,7 +83,9 @@ class Booking(BaseModel):
     )
 
     # Relationships
-    room: Mapped["BusinessUnitRoom"] = relationship("BusinessUnitRoom", back_populates="bookings")
+    room: Mapped["BusinessUnitRoom"] = relationship(
+        "BusinessUnitRoom", back_populates="bookings"
+    )
     user: Mapped["AppUser"] = relationship("AppUser", back_populates="bookings")
 
     def __repr__(self) -> str:

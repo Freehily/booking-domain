@@ -20,13 +20,12 @@ class UserAddress(BaseModel):
 
     __tablename__ = "user_address"
     __table_args__ = (
-        CheckConstraint("address_type in ('home','billing','work')", name="address_type_valid"),
+        CheckConstraint(
+            "address_type in ('home','billing','work')", name="address_type_valid"
+        ),
         {"comment": "Structured addresses for users; one optional primary."},
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), primary_key=True, comment="Unique identifier for the address."
-    )
     user_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("app_user.id", ondelete="CASCADE"),
@@ -40,7 +39,9 @@ class UserAddress(BaseModel):
     address_line2: Mapped[str | None] = mapped_column(
         String(255), comment="Second line of the address."
     )
-    city: Mapped[str] = mapped_column(String(100), nullable=False, comment="City of the address.")
+    city: Mapped[str] = mapped_column(
+        String(100), nullable=False, comment="City of the address."
+    )
     postcode: Mapped[str] = mapped_column(
         String(20), nullable=False, comment="Postcode of the address."
     )

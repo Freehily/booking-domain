@@ -21,19 +21,15 @@ class BusinessUnitRoom(BaseModel):
     __tablename__ = "business_unit_room"
     __table_args__ = {"comment": "Rooms available in a business unit."}
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for the room.",
-    )
     business_unit_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("business_unit.id", ondelete="CASCADE"),
         nullable=False,
         comment="Foreign key to the business unit this room belongs to.",
     )
-    name: Mapped[str] = mapped_column(String(80), nullable=False, comment="Name of the room.")
+    name: Mapped[str] = mapped_column(
+        String(80), nullable=False, comment="Name of the room."
+    )
     capacity: Mapped[int] = mapped_column(
         SmallInteger,
         nullable=False,
@@ -50,7 +46,10 @@ class BusinessUnitRoom(BaseModel):
     # Relationships
     business_unit: Mapped["BusinessUnit"] = relationship(back_populates="rooms")
     bookings: Mapped[list["Booking"]] = relationship(
-        "Booking", back_populates="room", cascade="all, delete-orphan", passive_deletes=True
+        "Booking",
+        back_populates="room",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     def __repr__(self) -> str:

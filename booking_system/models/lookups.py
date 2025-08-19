@@ -3,10 +3,10 @@ from __future__ import annotations
 from sqlalchemy import CheckConstraint, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from booking_system.models.base import BaseModel
+from booking_system.models.base import LookupModel
 
 
-class AppRole(BaseModel):
+class AppRole(LookupModel):
     __tablename__ = "app_role"
     __table_args__ = (
         CheckConstraint("level >= 0 and level <= 100", name="ck_app_role_level_range"),
@@ -19,10 +19,12 @@ class AppRole(BaseModel):
     display_name: Mapped[str] = mapped_column(
         String(64), nullable=False, comment="Display name for the role."
     )
-    description: Mapped[str | None] = mapped_column(Text, comment="Description of the role.")
+    description: Mapped[str | None] = mapped_column(
+        Text, comment="Description of the role."
+    )
 
 
-class EmployeeRole(BaseModel):
+class EmployeeRole(LookupModel):
     __tablename__ = "employee_role"
     __table_args__ = {"comment": "Allowed roles for Employee rows."}
 
@@ -37,7 +39,7 @@ class EmployeeRole(BaseModel):
     )
 
 
-class BookingStatus(BaseModel):
+class BookingStatus(LookupModel):
     __tablename__ = "booking_status"
     __table_args__ = {"comment": "Lookup of allowed booking statuses."}
 

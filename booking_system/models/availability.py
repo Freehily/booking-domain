@@ -35,13 +35,6 @@ class UnitWeeklyHours(BaseModel):
         {"comment": "Weekly hours for a business unit."},
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        primary_key=True,
-        default=uuid.uuid4,
-        comment="Unique identifier for the weekly hours entry.",
-    )
-
     business_unit_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         sa.ForeignKey("business_unit.id", ondelete="CASCADE"),
@@ -90,8 +83,12 @@ class UnitException(BaseModel):
 
     __tablename__ = "unit_exception"
     __table_args__ = (
-        sa.CheckConstraint("starts_at_local < ends_at_local", name="ck_uex_start_before_end"),
-        sa.Index("ix_uex_unit_range", "business_unit_id", "starts_at_local", "ends_at_local"),
+        sa.CheckConstraint(
+            "starts_at_local < ends_at_local", name="ck_uex_start_before_end"
+        ),
+        sa.Index(
+            "ix_uex_unit_range", "business_unit_id", "starts_at_local", "ends_at_local"
+        ),
         {"comment": "Exceptions to the regular weekly hours of a business unit."},
     )
 

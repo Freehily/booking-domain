@@ -1,15 +1,15 @@
 {
-    "workbench.colorTheme": "Bluloco Dark Italic",
-    "editor.formatOnSave": true,
-    "[python]": {
-        "editor.defaultFormatter": "ms-python.black-formatter"
-    },
-    "python.analysis.typeCheckingMode": "basic",
-    "editor.codeActionsOnSave": {
-        "source.organizeImports": "explicit",
-        "source.fixAll": "explicit",
-        "source.fixAll.ruff": "explicit"
-    },
-    "ruff.lint.enable": true,
-    "ruff.format.enable": true
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  },
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": true
+  },
+  "black-formatter.args": ["--line-length", "88"],
+  "isort.args": [
+    "--profile",
+    "black"
+  ],
+  "workbench.colorTheme": "Monokai Dimmed"
 }

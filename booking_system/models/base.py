@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import Any
 
 from sqlalchemy import TIMESTAMP, MetaData, func
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from uuid6 import uuid7
 
 _NAMING = {
     "ix": "ix_%(column_0_label)s",
@@ -52,13 +55,36 @@ class ReprMixin:
         cls = type(self).__name__
         guess: Any = getattr(self, "id", None)
         if guess is None:
-            guess = next((getattr(self, a) for a in dir(self) if a.endswith("_id")), None)
+            guess = next(
+                (getattr(self, a) for a in dir(self) if a.endswith("_id")), None
+            )
         return f"<{cls}(id={guess})>"
 
 
-class BaseModel(DeclarativeBaseModel, TimestampMixin, ReprMixin):
+class UuidMixin:
     """
-    Abstract base for your concrete models.
+    All tables will have a unique UUID ID column.
+    """
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid7,
+        comment="Unique identifier for the table.",
+    )
+
+
+class BaseModel(DeclarativeBaseModel, TimestampMixin, UuidMixin, ReprMixin):
+    """
+    Abstract base for concrete models.
+    """
+
+    __abstract__ = True
+
+
+class LookupModel(DeclarativeBaseModel, ReprMixin):
+    """
+    Abstract base for lookup  models.
     """
 
     __abstract__ = True
