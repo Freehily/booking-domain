@@ -4,8 +4,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-import booking_system.models  # noqa: F401 ensures models are imported/registered
-from booking_system.models.base import BaseModel
+import booking_domain.models  # noqa: F401 ensures models are imported/registered
+from booking_domain.models.base import BaseModel
 
 config = context.config
 if config.config_file_name is not None:

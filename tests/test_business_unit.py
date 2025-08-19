@@ -2,8 +2,8 @@ import uuid
 
 from sqlalchemy import func, select
 
-from booking_system.models.business.business import Business
-from booking_system.models.business.business_unit import BusinessUnit
+from booking_domain.models.business.business import Business
+from booking_domain.models.business.business_unit import BusinessUnit
 
 
 def _mk_unit(biz_id, name="Main Branch"):

@@ -2,7 +2,7 @@ import uuid
 
 from sqlalchemy import select
 
-from booking_system.models.business.business import Business
+from booking_domain.models.business.business import Business
 
 
 def test_create_business(db):

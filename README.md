@@ -37,7 +37,7 @@ A multi-tenant booking backend designed for pet grooming (and adaptable to other
 ## Repository Layout
 
 ```
-booking_system/
+booking_domain/
   models/
     base.py                  # Declarative base, naming conventions, timestamps
     business/
@@ -209,7 +209,7 @@ Pytest reads `TEST_DATABASE_URL` first. The fixtures set the Alembic URL explici
 
 ## Seeding
 
-Seed helpers live in `booking_system/seeders/`. A lightweight CLI provides quick workflows:
+Seed helpers live in `booking_domain/seeders/`. A lightweight CLI provides quick workflows:
 
 ```bash
 # Script entry point (configured in pyproject as `booking-cli`)

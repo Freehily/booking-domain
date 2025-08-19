@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "booking-system"
+name = "booking-domain"
 version = "0.2.0"
 description = ""
 authors = ["Tom <tomrfreeman3@gmail.com>"]
 readme = "README.md"
-packages = [{include = "booking_system"}]
+packages = [{include = "booking_domain"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
@@ -47,4 +47,4 @@ profile = "black"
 line_length = 88
 
 [tool.poetry.scripts]
-booking-cli = "booking_system.cli:cli"
+booking-cli = "booking_domain.cli:cli"

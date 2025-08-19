@@ -65,7 +65,7 @@ If the URL ever looks like `driver://...`, that’s a placeholder. Fix your env 
 ## One-time project wiring (already done)
 
 * **Declarative base** with a **naming convention** for stable diffs.
-* `env.py` imports `booking_system.models` so your tables **register** with metadata.
+* `env.py` imports `booking_domain.models` so your tables **register** with metadata.
 * `env.py` passes `compare_type=True` and `compare_server_default=True` so autogenerate picks up type/ default changes.
 
 > Pro tip: never call `Base.metadata.create_all()` in app code. Let Alembic own schema creation.
@@ -95,9 +95,9 @@ Why:
 * Make sure models are imported somewhere on module load:
 
   ```python
-  # booking_system/models/__init__.py
-  from booking_system.models.business.business import Business  # noqa
-  from booking_system.models.business.business_unit import BusinessUnit  # noqa
+  # booking_domain/models/__init__.py
+  from booking_domain.models.business.business import Business  # noqa
+  from booking_domain.models.business.business_unit import BusinessUnit  # noqa
   ```
 * If a migration references `geoalchemy2.types.Geometry`, add `import geoalchemy2` at the top.
 * Idempotent index creation:
@@ -231,7 +231,7 @@ select indexname, indexdef from pg_indexes where tablename = 'business_unit';
 Keep data seeds in a small CLI (outside models), e.g.:
 
 ```bash
-poetry run python -m booking_system.cli seed --count 10
+poetry run python -m booking_domain.cli seed --count 10
 ```
 
 Migrations change **structure**. Seeders change **data**.

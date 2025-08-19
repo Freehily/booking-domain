@@ -4,8 +4,8 @@ import pytest
 from sqlalchemy import text as sa_text
 from sqlalchemy.exc import IntegrityError
 
-from booking_system.models.app_user import AppUser
-from booking_system.models.business.employee import Employee
+from booking_domain.models.app_user import AppUser
+from booking_domain.models.business.employee import Employee
 
 
 def test_employee_role_fk(db):
