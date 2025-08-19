@@ -20,6 +20,7 @@ click = "^8.2.1"
 locust = "^2.38.0"
 alembic = "^1.16.4"
 geoalchemy2 = "^0.18.0"
+uuid6 = "^2025.0.1"
 
 [tool.poetry.group.dev.dependencies]
 ipykernel = "^6.29.5"
