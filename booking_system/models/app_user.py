@@ -6,8 +6,8 @@ from sqlalchemy import Boolean, ForeignKey, Index, String
 from sqlalchemy import text as sa_text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from booking_system.domain.roles import AppRoleKey
 from booking_system.models.base import BaseModel
+from booking_system.models.lookups.app_role import AppRoleKey
 
 if TYPE_CHECKING:
     from booking_system.models.booking import Booking

@@ -1,13 +1,14 @@
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import TSTZRANGE
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from booking_system.domain.lookups import BookingStatusKey
 from booking_system.models.base import BaseModel
+from booking_system.models.lookups.booking_status import BookingStatusKey
 
 if TYPE_CHECKING:
     from booking_system.models.app_user import AppUser
@@ -80,6 +81,12 @@ class Booking(BaseModel):
     hold_expires_at_utc: Mapped[datetime | None] = mapped_column(
         sa.DateTime(timezone=True),
         comment="When a 'hold' should auto-expire (UTC).",
+    )
+
+    occupied_range: Mapped[Any] = mapped_column(
+        TSTZRANGE,
+        nullable=True,
+        comment="Computed by trigger from start/end + buffers.",
     )
 
     # Relationships

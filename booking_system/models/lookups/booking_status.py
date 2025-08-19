@@ -1,7 +1,15 @@
+from __future__ import annotations
+
 from enum import StrEnum
+
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from booking_system.models.base import LookupModel
 
 
 class BookingStatusKey(StrEnum):
+
     HOLD = "hold"
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
@@ -36,3 +44,19 @@ BOOKING_STATUSES = [
         "description": "Service completed successfully.",
     },
 ]
+
+
+class BookingStatus(LookupModel):
+
+    __tablename__ = "booking_status"
+    __table_args__ = {"comment": "Lookup of allowed booking statuses."}
+
+    status_key: Mapped[str] = mapped_column(
+        String(32), primary_key=True, comment="Unique key for the booking status."
+    )
+    display_name: Mapped[str] = mapped_column(
+        String(64), nullable=False, comment="Display name for booking status."
+    )
+    description: Mapped[str | None] = mapped_column(
+        String(255), comment="Description of the booking status."
+    )
