@@ -11,5 +11,5 @@
     "--profile",
     "black"
   ],
-  "workbench.colorTheme": "Monokai Dimmed"
+  "workbench.colorTheme": "Red"
 }
