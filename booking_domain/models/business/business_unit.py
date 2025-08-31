@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from booking_domain.models.business.business_unit_profile import BusinessUnitProfile
     from booking_domain.models.business.business_unit_room import BusinessUnitRoom
     from booking_domain.models.business.employee import Employee
+    from booking_domain.models.user.service_subscription import ServiceSubscription
 
 
 class UnitType(str, Enum):
@@ -157,6 +158,13 @@ class BusinessUnit(BaseModel):
 
     exceptions: Mapped[list["UnitException"]] = relationship(
         "UnitException",
+        back_populates="business_unit",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    service_subscriptions: Mapped[list["ServiceSubscription"]] = relationship(
+        "ServiceSubscription",
         back_populates="business_unit",
         cascade="all, delete-orphan",
         passive_deletes=True,

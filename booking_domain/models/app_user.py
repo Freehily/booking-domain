@@ -13,9 +13,12 @@ if TYPE_CHECKING:
     from booking_domain.models.booking import Booking
     from booking_domain.models.business.employee import Employee
     from booking_domain.models.pet import Pet
+    from booking_domain.models.tokens import Tokens
     from booking_domain.models.user.address import UserAddress
     from booking_domain.models.user.contact import UserContact
     from booking_domain.models.user.profile import UserProfile
+    from booking_domain.models.user.service_subscription import ServiceSubscription
+    from booking_domain.models.user.subscriptions import Subscription
 
 
 class AppUser(BaseModel):
@@ -88,6 +91,25 @@ class AppUser(BaseModel):
     pets: Mapped[list[Pet]] = relationship(
         "Pet",
         back_populates="owner",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    tokens: Mapped[list["Tokens"]] = relationship(
+        "Tokens",
+        back_populates="app_user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    subscriptions: Mapped[list["Subscription"]] = relationship(
+        "Subscription",
+        back_populates="app_user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    service_subscriptions: Mapped[list["ServiceSubscription"]] = relationship(
+        "ServiceSubscription",
+        back_populates="app_user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
