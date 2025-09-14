@@ -10,9 +10,13 @@ from booking_domain.models.lookups.app_role import AppRole
 from booking_domain.models.lookups.booking_status import BookingStatus
 from booking_domain.models.lookups.employee_role import EmployeeRole
 from booking_domain.models.pet import Pet
+from booking_domain.models.tokens import Tokens
 from booking_domain.models.user.address import UserAddress
 from booking_domain.models.user.contact import UserContact
 from booking_domain.models.user.profile import UserProfile
+
+# from booking_domain.models.user.service_subscription import ServiceSubscription
+from booking_domain.models.user.subscriptions import Subscription
 
 __all__ = [
     "AppUser",
@@ -25,10 +29,13 @@ __all__ = [
     "BusinessUnitRoom",
     "Employee",
     "Pet",
+    "Tokens",
     "AppRole",
     "EmployeeRole",
     "BookingStatus",
     "UserAddress",
     "UserContact",
     "UserProfile",
+    # "ServiceSubscription",
+    "Subscription",
 ]

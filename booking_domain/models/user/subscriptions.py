@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import enum
+import uuid
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, Enum, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy import text as sa_text
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from booking_domain.models.base import BaseModel
@@ -25,6 +27,9 @@ class NotificationChannel(enum.StrEnum):
     SMS = "sms"
 
 
+print(">>> Subscription model loaded")
+
+
 # TODO: Look at GDPR to see if there should be a unique constraint or if it needs to
 # serve as a history log for accepted and rejected permissions
 class Subscription(BaseModel):
@@ -35,7 +40,7 @@ class Subscription(BaseModel):
     __tablename__ = "subscription"
     __table_args__ = (
         UniqueConstraint(
-            "firebase_uid",
+            "user_id",
             "notification_type",
             "channel",
             name="uq_subscription_user_type_channel",
@@ -43,21 +48,18 @@ class Subscription(BaseModel):
         # (Optional) Redundant with UNIQUE but keeps predictable name/order for planner
         Index(
             "idx_subscription_user_type_channel",
-            "firebase_uid",
+            "user_id",
             "notification_type",
             "channel",
         ),
         {"comment": "User-level notification subscription preferences."},
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-
-    firebase_uid: Mapped[str] = mapped_column(
-        String(64),
-        ForeignKey("app_user.firebase_uid", ondelete="CASCADE"),
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("app_user.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
-        comment="User owner.",
+        comment="Foreign key to the user this address belongs to.",
     )
 
     notification_type: Mapped[NotificationType] = mapped_column(
@@ -78,10 +80,8 @@ class Subscription(BaseModel):
     )
 
     # Relationships
-    app_user: Mapped["AppUser"] = relationship(
-        "AppUser",
-        back_populates="subscriptions",
-        passive_deletes=True,
+    user: Mapped["AppUser"] = relationship(
+        "AppUser", back_populates="subscriptions", passive_deletes=True
     )
 
 

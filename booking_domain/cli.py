@@ -9,7 +9,13 @@ from booking_domain.seeders.availability_seed import seed_rooms, seed_weekly_hou
 from booking_domain.seeders.booking_seed import seed_demo_bookings
 from booking_domain.seeders.business_seed import seed_businesses, seed_demo
 from booking_domain.seeders.lookup_seed import seed_booking_statuses
-from booking_domain.seeders.people_seed import seed_employees, seed_unit_profiles
+from booking_domain.seeders.people_seed import (
+    seed_app_roles,
+    seed_app_users,
+    seed_employee_roles,
+    seed_employees,
+    seed_unit_profiles,
+)
 from booking_domain.seeders.pet_seed import seed_pets
 
 
@@ -85,8 +91,11 @@ def seed_all_cmd(url: str | None, demo: bool):
                     pass
 
                 # 2) dependents
+                seed_app_roles(db)
+                seed_app_users(db)
                 seed_booking_statuses(db)
                 seed_unit_profiles(db)
+                seed_employee_roles(db)
                 seed_employees(db)
                 seed_rooms(db)
                 seed_weekly_hours(db)

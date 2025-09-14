@@ -140,6 +140,12 @@ db-heads:
 db-history:
 	@$(POETRY) run alembic history -v
 
+.PHONY: downgrade
+downgrade:
+	@REVISION=${rev:-"-1"}; \
+	echo "Downgrading to $${REVISION} → $(ACTIVE_DB_URL)"; \
+	DATABASE_URL="$(ACTIVE_DB_URL)" $(POETRY) run alembic downgrade "$${REVISION}"
+
 # =======================
 # Seeding & counters
 # =======================

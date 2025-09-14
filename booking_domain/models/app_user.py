@@ -17,7 +17,8 @@ if TYPE_CHECKING:
     from booking_domain.models.user.address import UserAddress
     from booking_domain.models.user.contact import UserContact
     from booking_domain.models.user.profile import UserProfile
-    from booking_domain.models.user.service_subscription import ServiceSubscription
+
+    # from booking_domain.models.user.service_subscription import ServiceSubscription
     from booking_domain.models.user.subscriptions import Subscription
 
 
@@ -57,38 +58,38 @@ class AppUser(BaseModel):
     )
 
     # Relationships
-    employees: Mapped[list[Employee]] = relationship(
+    employees: Mapped[list["Employee"]] = relationship(
         "Employee",
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    addresses: Mapped[list[UserAddress]] = relationship(
+    addresses: Mapped[list["UserAddress"]] = relationship(
         "UserAddress",
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    contacts: Mapped[list[UserContact]] = relationship(
+    contacts: Mapped[list["UserContact"]] = relationship(
         "UserContact",
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    profile: Mapped[Optional[UserProfile]] = relationship(
+    profile: Mapped[Optional["UserProfile"]] = relationship(
         "UserProfile",
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    bookings: Mapped[list[Booking]] = relationship(
+    bookings: Mapped[list["Booking"]] = relationship(
         "Booking",
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    pets: Mapped[list[Pet]] = relationship(
+    pets: Mapped[list["Pet"]] = relationship(
         "Pet",
         back_populates="owner",
         cascade="all, delete-orphan",
@@ -97,22 +98,22 @@ class AppUser(BaseModel):
 
     tokens: Mapped[list["Tokens"]] = relationship(
         "Tokens",
-        back_populates="app_user",
+        back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
     subscriptions: Mapped[list["Subscription"]] = relationship(
         "Subscription",
-        back_populates="app_user",
+        back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    service_subscriptions: Mapped[list["ServiceSubscription"]] = relationship(
-        "ServiceSubscription",
-        back_populates="app_user",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
+    # service_subscriptions: Mapped[list["ServiceSubscription"]] = relationship(
+    #     "ServiceSubscription",
+    #     back_populates="user",
+    #     cascade="all, delete-orphan",
+    #     passive_deletes=True,
+    # )
 
     def __repr__(self) -> str:
         return f"<AppUser(id={self.id}, role={self.role_key}, active={self.is_active})>"

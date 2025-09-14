@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, ForeignKey, Index, Integer, String
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy import text as sa_text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,13 +22,6 @@ class Tokens(BaseModel):
 
     __tablename__ = "tokens"
     __table_args__ = {"comment": "Token store for FCM tokens."}
-
-    # TODO: Remove if added as Mixin
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-        autoincrement=True,
-        comment="Unique identifier for the token.",
-    )
 
     token_id: Mapped[str] = mapped_column(
         String(64), nullable=False, comment="Unique identifier for the token."
@@ -59,7 +52,7 @@ class Tokens(BaseModel):
     )
 
     # Relationships
-    app_user: Mapped[list[AppUser]] = relationship(
+    user: Mapped[AppUser] = relationship(
         "AppUser",
         back_populates="tokens",
         passive_deletes=True,

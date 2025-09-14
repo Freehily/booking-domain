@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, String, Text
+from sqlalchemy import CheckConstraint, SmallInteger, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from booking_domain.models.base import LookupModel
@@ -55,3 +55,5 @@ class AppRole(LookupModel):
     description: Mapped[str | None] = mapped_column(
         Text, comment="Description of the role."
     )
+
+    level: Mapped[int] = mapped_column(SmallInteger, comment="Role level (0-100).")

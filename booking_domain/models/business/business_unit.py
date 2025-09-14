@@ -163,12 +163,12 @@ class BusinessUnit(BaseModel):
         passive_deletes=True,
     )
 
-    service_subscriptions: Mapped[list["ServiceSubscription"]] = relationship(
-        "ServiceSubscription",
-        back_populates="business_unit",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
+    # service_subscriptions: Mapped[list["ServiceSubscription"]] = relationship(
+    #     "ServiceSubscription",
+    #     back_populates="business_unit",
+    #     cascade="all, delete-orphan",
+    #     passive_deletes=True,
+    # )
 
     def __repr__(self) -> str:
         return f"<BusinessUnit(id={self.id}, name={self.name})>"

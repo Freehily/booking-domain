@@ -3,11 +3,13 @@ import uuid
 from faker import Faker
 from sqlalchemy.orm import Session
 
-from booking_domain.models.app_user import AppUser
+from booking_domain.models.app_user import AppRoleKey, AppUser
 from booking_domain.models.business.business import Business
 from booking_domain.models.business.business_unit import BusinessUnit
 from booking_domain.models.business.business_unit_profile import BusinessUnitProfile
 from booking_domain.models.business.employee import Employee
+from booking_domain.models.lookups.app_role import AppRole
+from booking_domain.models.lookups.employee_role import EmployeeRole, EmployeeRoleKey
 
 faker = Faker()
 
@@ -23,6 +25,26 @@ def get_or_create_user(db: Session, *, role_key: str = "consumer") -> AppUser:
     db.add(u)
     db.flush()
     return u
+
+
+def seed_app_roles(db: Session) -> None:
+    # Role key, display_name, description, level
+    for role in [member.value for member in AppRoleKey]:
+        u = AppRole(
+            role_key=role,
+            display_name=role.capitalize(),
+            description=f"{role.capitalize()} role",
+            level=1,
+        )
+        db.add(u)
+        db.flush()
+    db.commit()
+
+
+def seed_app_users(db: Session) -> None:
+    for _ in range(10):  # Seed 10 users
+        get_or_create_user(db)
+        db.commit()
 
 
 def seed_unit_profiles(db: Session) -> None:
@@ -42,6 +64,19 @@ def seed_unit_profiles(db: Session) -> None:
                 facebook_handle=f"{faker.user_name()}",
             )
         )
+    db.commit()
+
+
+def seed_employee_roles(db: Session) -> None:
+    # Role key, display_name, description, level
+    for role in [member.value for member in EmployeeRoleKey]:
+        u = EmployeeRole(
+            role_key=role,
+            display_name=role.capitalize(),
+            description=f"{role.capitalize()} role",
+        )
+        db.add(u)
+        db.flush()
     db.commit()
 
 
